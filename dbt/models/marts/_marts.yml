@@ -1,0 +1,138 @@
+models:
+  - name: dim_date
+    description: One row per day between the first and last round.
+    columns:
+      - {name: date_key, data_tests: [unique, not_null]}
+  - name: dim_tee
+    description: One row per tee, with its course details.
+    columns:
+      - {name: tee_id, data_tests: [unique, not_null]}
+      - {name: course_name, data_tests: [not_null]}
+      - {name: total_yardage, data_tests: [not_null]}
+  - name: dim_hole
+    description: One row per hole from each tee.
+    columns:
+      - {name: par, data_tests: [not_null]}
+      - {name: yardage_band, description: "Groups similar lengths for charts, in yards."}
+  - name: dim_club
+    description: One row per club, longest to shortest by sort_order.
+    columns:
+      - {name: club_code, data_tests: [unique, not_null]}
+  - name: dim_shot_result
+    description: One row per shot result code, split into direction and landing spot.
+    columns:
+      - {name: result_code, data_tests: [unique, not_null]}
+
+  - name: fct_round
+    description: One row per round. Totals cover the holes recorded, so compare scores only where is_complete is true.
+    columns:
+      - {name: round_id, data_tests: [unique, not_null]}
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_date'), field: date_key}}
+      - name: tee_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_tee'), field: tee_id}}
+      - {name: strokes, data_tests: [not_null]}
+      - {name: putts, description: "Empty unless every recorded hole has putts."}
+      - {name: penalties, description: "Empty unless every recorded hole has penalties."}
+      - {name: gir_pct, description: "Share of greens hit in regulation, 0 to 1."}
+      - {name: fairway_pct, description: "Share of par 4 and 5 tee shots on the fairway or green, 0 to 1."}
+
+  - name: fct_hole
+    description: One row per hole played.
+    columns:
+      - name: round_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('fct_round'), field: round_id}}
+      - name: date_key
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_date'), field: date_key}}
+      - name: tee_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_tee'), field: tee_id}}
+      - name: tee_result
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_shot_result'), field: result_code}}
+      - name: approach_result
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_shot_result'), field: result_code}}
+      - name: tee_club
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_club'), field: club_code}}
+      - name: approach_club
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_club'), field: club_code}}
+      - {name: to_par, description: strokes - par, data_tests: [not_null]}
+      - {name: is_gir, description: "Green in regulation: strokes - putts <= par - 2."}
+      - {name: is_fairway_hit, description: "Tee shot on the fairway or green. Empty on par 3s."}
+      - {name: is_scramble, description: "Par or better after missing the green. Empty when the green was hit."}
+      - {name: is_tee_shot_out, description: "The tee shot was not playable."}
+      - {name: lost_putting, description: "putts - 2. The three lost columns add up to to_par. They are not true strokes gained."}
+      - {name: lost_penalties, description: penalties}
+      - {name: lost_reaching_green, description: "(strokes - putts - penalties) - (par - 2)"}
+
+unit_tests:
+  - name: hole_metrics
+    model: fct_hole
+    given:
+      - input: ref('stg_round')
+        rows:
+          - {round_id: a, date_key: 2025-08-01, tee_id: 1, segment: front, tracking_level: full}
+      - input: ref('stg_tee')
+        rows: [{tee_id: 1, course_id: 1}]
+      - input: ref('stg_course_hole')
+        rows:
+          - {course_id: 1, hole_number: 1, par: 4}
+          - {course_id: 1, hole_number: 2, par: 4}
+          - {course_id: 1, hole_number: 3, par: 3}
+          - {course_id: 1, hole_number: 4, par: 3}
+          - {course_id: 1, hole_number: 5, par: 5}
+          - {course_id: 1, hole_number: 6, par: 4}
+      - input: ref('stg_shot_result')
+        rows:
+          - {result_code: fairway, is_playable: true}
+          - {result_code: green, is_playable: true}
+          - {result_code: right, is_playable: true}
+          - {result_code: out_right, is_playable: false}
+      - input: ref('stg_hole_score')
+        rows:
+          # par with the green hit; out off the tee with three putts; up and down;
+          # hole in one; strokes only; putts without penalties
+          - {round_id: a, hole_number: 1, strokes: 4, putts: 2, penalties: 0, tee_result: fairway}
+          - {round_id: a, hole_number: 2, strokes: 7, putts: 3, penalties: 1, tee_result: out_right}
+          - {round_id: a, hole_number: 3, strokes: 3, putts: 1, penalties: 0, tee_result: right}
+          - {round_id: a, hole_number: 4, strokes: 1, putts: 0, penalties: 0, tee_result: green}
+          - {round_id: a, hole_number: 5, strokes: 6, putts: null, penalties: null, tee_result: null}
+          - {round_id: a, hole_number: 6, strokes: 5, putts: 2, penalties: null, tee_result: null}
+    expect:
+      rows:
+        - {hole_number: 1, to_par: 0, is_gir: true, is_fairway_hit: true, is_three_putt: false, is_scramble: null, is_tee_shot_out: false, lost_putting: 0, lost_penalties: 0, lost_reaching_green: 0}
+        - {hole_number: 2, to_par: 3, is_gir: false, is_fairway_hit: false, is_three_putt: true, is_scramble: false, is_tee_shot_out: true, lost_putting: 1, lost_penalties: 1, lost_reaching_green: 1}
+        - {hole_number: 3, to_par: 0, is_gir: false, is_fairway_hit: null, is_three_putt: false, is_scramble: true, is_tee_shot_out: false, lost_putting: -1, lost_penalties: 0, lost_reaching_green: 1}
+        - {hole_number: 4, to_par: -2, is_gir: true, is_fairway_hit: null, is_three_putt: false, is_scramble: null, is_tee_shot_out: false, lost_putting: -2, lost_penalties: 0, lost_reaching_green: 0}
+        - {hole_number: 5, to_par: 1, is_gir: null, is_fairway_hit: null, is_three_putt: null, is_scramble: null, is_tee_shot_out: null, lost_putting: null, lost_penalties: null, lost_reaching_green: null}
+        - {hole_number: 6, to_par: 1, is_gir: false, is_fairway_hit: null, is_three_putt: false, is_scramble: false, is_tee_shot_out: null, lost_putting: null, lost_penalties: null, lost_reaching_green: null}
+
+  - name: unfinished_and_partly_recorded_rounds
+    model: fct_round
+    given:
+      - input: ref('stg_round')
+        rows:
+          - {round_id: done, segment: front}
+          - {round_id: stopped, segment: full}
+      - input: ref('fct_hole')
+        format: sql
+        rows: |
+          select 'done' as round_id, 5 as strokes, 1 as to_par, 2 as putts, 0 as penalties,
+                 true as is_gir, true as is_fairway_hit, false as is_three_putt
+          from unnest(generate_array(1, 9))
+          union all select 'stopped', 4, 0, 3, 0, false, null, true
+          union all select 'stopped', 6, 2, null, 1, null, false, null
+    expect:
+      rows:
+        - {round_id: done, holes_expected: 9, holes_recorded: 9, is_complete: true, strokes: 45, par: 36, to_par: 9, putts: 18, penalties: 0, gir_pct: 1.0, fairway_pct: 1.0, three_putts: 0}
+        - {round_id: stopped, holes_expected: 18, holes_recorded: 2, is_complete: false, strokes: 10, par: 8, to_par: 2, putts: null, penalties: 1, gir_pct: 0.0, fairway_pct: 0.0, three_putts: null}

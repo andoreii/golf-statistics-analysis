@@ -1,0 +1,30 @@
+sources:
+  - name: raw
+    description: Exact copies of the Postgres tables, replaced on every run by pipeline/extract.py.
+    tables:
+      - name: course
+      - name: course_hole
+      - name: tee
+      - name: tee_hole
+      - name: club
+      - name: shot_result
+      - name: round
+      - name: hole_score
+
+models:
+  - name: stg_course
+    description: One row per course.
+  - name: stg_course_hole
+    description: One row per hole on a course.
+  - name: stg_tee
+    description: One row per set of tees on a course.
+  - name: stg_tee_hole
+    description: One row per hole from each tee.
+  - name: stg_club
+    description: One row per club.
+  - name: stg_shot_result
+    description: One row per shot result code.
+  - name: stg_round
+    description: One row per round.
+  - name: stg_hole_score
+    description: One row per hole played.

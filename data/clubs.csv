@@ -1,0 +1,20 @@
+club_code,name,club_type,sort_order
+driver,Driver,driver,10
+3w,3 wood,wood,20
+5w,5 wood,wood,30
+7w,7 wood,wood,40
+3h,3 hybrid,hybrid,50
+4h,4 hybrid,hybrid,60
+5h,5 hybrid,hybrid,70
+3i,3 iron,iron,80
+4i,4 iron,iron,90
+5i,5 iron,iron,100
+6i,6 iron,iron,110
+7i,7 iron,iron,120
+8i,8 iron,iron,130
+9i,9 iron,iron,140
+pw,Pitching wedge,wedge,150
+gw,Gap wedge,wedge,160
+sw,Sand wedge,wedge,170
+lw,Lob wedge,wedge,180
+putter,Putter,putter,190

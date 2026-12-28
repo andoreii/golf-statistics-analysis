@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golf database schema</title>
+<meta name="description" content="Interactive entity relationship diagram (ERD) for a golf statistics project. Shows the Postgres source tables and the BigQuery star schema with crow's-foot relationships, keys, types and rules. Select a table to trace its links and read every column; search columns, zoom, or copy the SQL.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#f1ede7);--panel:light-dark(#fff,#24211e);--soft:light-dark(#5d5852,#b3aca3);--rule:light-dark(#d5d0c9,#3b3732);--red:light-dark(#c8371e,#ff7a5e);--wash:light-dark(#fbe6e1,#4a251d);--play:light-dark(#141210,#f1ede7);--playt:light-dark(#fff,#171513);--ref:light-dark(#6b655e,#8d867d);--reft:light-dark(#fff,#171513);--course:light-dark(#c9c3ba,#45403a);--courset:light-dark(#141210,#f1ede7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip}
+header,.bar,main{padding-inline:max(2.5vw,16px)}
+header{padding-top:28px}
+h1{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 8px;letter-spacing:-.02em}
+header p{margin:0;max-width:70ch;color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:18px 12px}
+button,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 14px}
+button{cursor:pointer}button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input{flex:1 1 180px;max-width:280px}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;padding:0 max(2.5vw,16px) 12px;font-size:14px;color:var(--soft)}
+.key span{display:inline-flex;align-items:center;gap:8px}.key svg{width:46px;height:16px;color:var(--ink)}
+.stage{overflow:auto;border-block:1px solid var(--rule);background:light-dark(#efede9,#1c1a17)}
+#erd{display:block;margin:auto}
+#erd text{font:500 13.5px 'Schibsted Grotesk',system-ui,sans-serif;fill:var(--ink)}
+#erd .h{font-weight:700;font-size:16px}#erd .sub{font-size:13px;font-weight:400}
+#erd .ty,#erd .k{fill:var(--soft);font-weight:400;font-size:13px}#erd .k{font-weight:700}
+#erd .box{fill:var(--panel);stroke:var(--rule)}
+#erd .t{cursor:pointer}#erd .t:focus{outline:none}#erd .t:focus-visible .box,#erd .sel .box{stroke:var(--red);stroke-width:2.5}
+#erd .row{fill:transparent}#erd .r.on .row{fill:var(--wash)}#erd .r.hit .row{fill:var(--wash)}#erd .r.hit text{font-weight:700}
+#erd .play .hd{fill:var(--play)}#erd .play .ht{fill:var(--playt)}#erd .refr .hd{fill:var(--ref)}#erd .refr .ht{fill:var(--reft)}#erd .course .hd{fill:var(--course)}#erd .course .ht{fill:var(--courset)}
+#erd .e{color:var(--ink);fill:none;stroke:currentColor;stroke-width:1.5}#erd .e circle{fill:light-dark(#efede9,#1c1a17)}
+#erd .e text{stroke:none;font-size:13px;font-weight:400;fill:var(--soft)}
+#erd .e.on{color:var(--red);stroke-width:2.5}#erd.act .e:not(.on){opacity:.22}
+main{display:grid;gap:44px;padding-block:32px 64px;max-width:1500px}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}main p{margin:0 0 14px;max-width:70ch}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--rule);vertical-align:top}thead th{border-bottom:2px solid var(--ink)}
+code{font:.93em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+ul{margin:0;padding-left:20px;max-width:75ch}li{margin-bottom:8px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:36px}
+.scroll{overflow-x:auto}.no{color:var(--red);font-weight:700}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 12px 3px 8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7.2em;color:var(--soft)}.stack td:empty{display:none}}
+</style></head><body>
+<header><h1>Golf database schema</h1><p id="intro"></p></header>
+<div class="bar">
+<button id="v-source">Postgres source</button><button id="v-warehouse">BigQuery warehouse</button>
+<input id="q" type="search" placeholder="Find a column" aria-label="Find a column">
+<button id="keys" aria-pressed="false">Keys only</button>
+<button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit width</button>
+<button id="copy">Copy SQL</button></div>
+<div class="key" id="key"></div>
+<div class="stage" id="stage"><svg id="erd" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Entity relationship diagram"></svg></div>
+<main>
+<section aria-live="polite"><h2 id="tn"></h2><p id="td"></p><table class="stack"><thead><tr><th>Column</th><th>Type</th><th>Key</th><th>Empty?</th><th>Rule or meaning</th></tr></thead><tbody id="tb"></tbody></table><ul id="tr" style="margin-top:14px"></ul></section>
+<div id="src" class="two">
+<section><h2>Rules that cross tables</h2><p>The <code>check_hole_score</code> trigger runs before every insert or update on <code>hole_score</code>, and rejects a row when:</p><ul><li>the hole doesn't exist on the course that was played</li><li>the hole is outside the front or back nine being played</li><li>a par 3 has a <code>fairway</code> tee result</li><li>a par 3 has any approach details</li></ul></section>
+<section><h2>Shot result codes</h2><p>There are 26 codes: the 24 below, plus <code>fairway</code> and <code>green</code>, which are both on target.</p><div class="scroll"><table id="codes"></table></div></section>
+<section><h2>Access</h2><p>Row level security is on for all eight tables with no policies, so Supabase's public API can't read or write any of them. The pipeline connects as the table owner.</p></section>
+<section><h2>Known limits</h2><ul><li>One player. The iOS app will need a <code>player</code> table.</li><li>One rating per tee, so a re-rated course changes older rounds too.</li><li>One par per hole, whichever tee is played.</li><li>9-hole courses are entered as 18 holes.</li></ul></section></div>
+<div id="wh" class="two" hidden>
+<section><h2>How the star works</h2><ul><li>Both fact tables share the date and tee dimensions, so round and hole results can be compared directly.</li><li>Clubs and shot results are each used twice by <code>fct_hole</code>: once for the tee shot and once for the approach.</li><li>BigQuery doesn't enforce keys. dbt tests check that they are unique and that every link resolves.</li></ul></section>
+<section><h2>What feeds it</h2><ul><li><code>raw</code> holds copies of the eight Postgres tables, plus <code>_loaded_at</code>.</li><li><code>staging</code> has one cleaned view per raw table.</li><li><code>marts</code> and <code>ml</code> are the tables drawn here.</li><li>Every run rebuilds everything.</li></ul></section></div>
+</main>
+<script type="text/plain" id="sql">create schema golf;
+
+create table golf.course (
+  course_id  integer generated always as identity primary key,
+  name       text not null,
+  city       text not null,
+  region     text not null,            -- state or province
+  country    text not null,
+  unique (name, city, region, country)
+);
+
+create table golf.course_hole (
+  course_id    integer  not null references golf.course,
+  hole_number  smallint not null check (hole_number between 1 and 18),
+  par          smallint not null check (par between 3 and 6),
+  hcp_index    smallint not null check (hcp_index between 1 and 18),
+  primary key (course_id, hole_number),
+  unique (course_id, hcp_index)
+);
+
+create table golf.tee (
+  tee_id         integer generated always as identity primary key,
+  course_id      integer      not null references golf.course,
+  name           text         not null,
+  course_rating  numeric(4,1) not null check (course_rating between 25 and 90),
+  slope_rating   smallint     not null check (slope_rating between 55 and 155),
+  unique (course_id, name)
+);
+
+create table golf.tee_hole (
+  tee_id       integer  not null references golf.tee,
+  hole_number  smallint not null check (hole_number between 1 and 18),
+  yardage      smallint not null check (yardage between 40 and 800),
+  primary key (tee_id, hole_number)
+);
+
+create table golf.club (
+  club_code   text primary key,        -- driver, 3w, 7i, pw, 56
+  name        text not null unique,
+  club_type   text not null
+              check (club_type in ('driver','wood','hybrid','iron','wedge','putter')),
+  sort_order  smallint not null unique -- longest to shortest, for charts
+);
+
+create table golf.shot_result (
+  result_code  text primary key,
+  direction    text not null
+               check (direction in ('on_target','left','right','long','short')),
+  landed       text not null
+               check (landed in ('fairway','green','rough_or_other','bunker',
+                                 'water','out_of_bounds','lost','out_unknown')),
+  is_playable  boolean not null generated always as
+               (landed in ('fairway','green','rough_or_other','bunker')) stored
+);
+
+insert into golf.shot_result (result_code, direction, landed)
+values ('fairway', 'on_target', 'fairway'),
+       ('green',   'on_target', 'green');
+
+-- 4 directions x 6 landing spots: right, bunker_right, out_right, water_right ...
+insert into golf.shot_result (result_code, direction, landed)
+select l.prefix || d.direction, d.direction, l.landed
+from (values ('left'), ('right'), ('long'), ('short')) as d(direction)
+cross join (values ('',        'rough_or_other'),
+                   ('bunker_', 'bunker'),
+                   ('out_',    'out_unknown'),
+                   ('water_',  'water'),
+                   ('ob_',     'out_of_bounds'),
+                   ('lost_',   'lost')) as l(prefix, landed);
+
+create table golf.round (
+  round_id          uuid primary key default gen_random_uuid(),
+  source_key        text unique,       -- lets a CSV be reloaded without duplicates
+  played_on         date    not null,
+  tee_id            integer not null references golf.tee,
+  segment           text    not null check (segment in ('full','front','back')),
+  tracking_level    text    not null check (tracking_level in ('strokes','putts','full')),
+  weather           text,
+  temperature_f     smallint check (temperature_f between -20 and 130),
+  wind_mph          smallint check (wind_mph between 0 and 100),
+  course_condition  text
+);
+
+create table golf.hole_score (
+  round_id                uuid     not null references golf.round on delete cascade,
+  hole_number             smallint not null check (hole_number between 1 and 18),
+  strokes                 smallint not null check (strokes between 1 and 25),
+  putts                   smallint check (putts >= 0),
+  first_putt_distance_ft  smallint check (first_putt_distance_ft between 0 and 200),
+  penalties               smallint check (penalties >= 0),
+  tee_result              text references golf.shot_result,
+  tee_club                text references golf.club,
+  approach_distance_yds   smallint check (approach_distance_yds between 1 and 700),
+  approach_result         text references golf.shot_result
+                          check (approach_result <> 'fairway'),
+  approach_club           text references golf.club,
+  primary key (round_id, hole_number),
+  -- the tee shot is neither a putt nor a penalty
+  check (coalesce(putts, 0) + coalesce(penalties, 0) < strokes),
+  check (first_putt_distance_ft is null or coalesce(putts, 0) > 0)
+);
+
+-- Rules that need the hole's par or the nine played, so a CHECK can't express them.
+create function golf.check_hole_score() returns trigger
+language plpgsql set search_path = '' as $$
+declare
+  v_segment text;
+  v_par     smallint;
+begin
+  select r.segment, h.par into v_segment, v_par
+  from golf.round r
+  join golf.tee t on t.tee_id = r.tee_id
+  left join golf.course_hole h
+    on h.course_id = t.course_id and h.hole_number = new.hole_number
+  where r.round_id = new.round_id;
+
+  if v_par is null then
+    raise exception 'hole % does not exist on this course', new.hole_number;
+  end if;
+  if (v_segment = 'front' and new.hole_number > 9)
+     or (v_segment = 'back' and new.hole_number < 10) then
+    raise exception 'hole % is not on the % nine', new.hole_number, v_segment;
+  end if;
+  if v_par = 3 and new.tee_result = 'fairway' then
+    raise exception 'hole % is a par 3 and has no fairway result', new.hole_number;
+  end if;
+  if v_par = 3 and num_nonnulls(new.approach_distance_yds,
+                                new.approach_result, new.approach_club) > 0 then
+    raise exception 'hole % is a par 3 and has no approach shot', new.hole_number;
+  end if;
+  return new;
+end $$;
+
+create trigger check_hole_score
+before insert or update on golf.hole_score
+for each row execute function golf.check_hole_score();
+
+-- Supabase can expose tables over a public API. With no policies, this denies everyone.
+alter table golf.course      enable row level security;
+alter table golf.course_hole enable row level security;
+alter table golf.tee         enable row level security;
+alter table golf.tee_hole    enable row level security;
+alter table golf.club        enable row level security;
+alter table golf.shot_result enable row level security;
+alter table golf.round       enable row level security;
+alter table golf.hole_score  enable row level security;
+</script>
+<script>{
+const PG={"tee":{"cols":[{"n":"tee_id","t":"integer","nn":true,"pk":true,"auto":"identity"},{"n":"course_id","t":"integer","nn":true,"pk":false,"auto":null},{"n":"name","t":"text","nn":true,"pk":false,"auto":null},{"n":"course_rating","t":"numeric(4,1)","nn":true,"pk":false,"auto":null},{"n":"slope_rating","t":"smallint","nn":true,"pk":false,"auto":null}],"uniques":[["course_id","name"]],"fks":[{"n":1,"col":"course_id","del":"a","ref":"golf.course"}]},"club":{"cols":[{"n":"club_code","t":"text","nn":true,"pk":true,"auto":null},{"n":"name","t":"text","nn":true,"pk":false,"auto":null},{"n":"club_type","t":"text","nn":true,"pk":false,"auto":null},{"n":"sort_order","t":"smallint","nn":true,"pk":false,"auto":null}],"uniques":[["name"],["sort_order"]],"fks":[]},"round":{"cols":[{"n":"round_id","t":"uuid","nn":true,"pk":true,"auto":"default"},{"n":"source_key","t":"text","nn":false,"pk":false,"auto":null},{"n":"played_on","t":"date","nn":true,"pk":false,"auto":null},{"n":"tee_id","t":"integer","nn":true,"pk":false,"auto":null},{"n":"segment","t":"text","nn":true,"pk":false,"auto":null},{"n":"tracking_level","t":"text","nn":true,"pk":false,"auto":null},{"n":"weather","t":"text","nn":false,"pk":false,"auto":null},{"n":"temperature_f","t":"smallint","nn":false,"pk":false,"auto":null},{"n":"wind_mph","t":"smallint","nn":false,"pk":false,"auto":null},{"n":"course_condition","t":"text","nn":false,"pk":false,"auto":null}],"uniques":[["source_key"]],"fks":[{"n":1,"col":"tee_id","del":"a","ref":"golf.tee"}]},"course":{"cols":[{"n":"course_id","t":"integer","nn":true,"pk":true,"auto":"identity"},{"n":"name","t":"text","nn":true,"pk":false,"auto":null},{"n":"city","t":"text","nn":true,"pk":false,"auto":null},{"n":"region","t":"text","nn":true,"pk":false,"auto":null},{"n":"country","t":"text","nn":true,"pk":false,"auto":null}],"uniques":[["name","city","region","country"]],"fks":[]},"tee_hole":{"cols":[{"n":"tee_id","t":"integer","nn":true,"pk":true,"auto":null},{"n":"hole_number","t":"smallint","nn":true,"pk":true,"auto":null},{"n":"yardage","t":"smallint","nn":true,"pk":false,"auto":null}],"uniques":[],"fks":[{"n":1,"col":"tee_id","del":"a","ref":"golf.tee"}]},"hole_score":{"cols":[{"n":"round_id","t":"uuid","nn":true,"pk":true,"auto":null},{"n":"hole_number","t":"smallint","nn":true,"pk":true,"auto":null},{"n":"strokes","t":"smallint","nn":true,"pk":false,"auto":null},{"n":"putts","t":"smallint","nn":false,"pk":false,"auto":null},{"n":"first_putt_distance_ft","t":"smallint","nn":false,"pk":false,"auto":null},{"n":"penalties","t":"smallint","nn":false,"pk":false,"auto":null},{"n":"tee_result","t":"text","nn":false,"pk":false,"auto":null},{"n":"tee_club","t":"text","nn":false,"pk":false,"auto":null},{"n":"approach_distance_yds","t":"smallint","nn":false,"pk":false,"auto":null},{"n":"approach_result","t":"text","nn":false,"pk":false,"auto":null},{"n":"approach_club","t":"text","nn":false,"pk":false,"auto":null}],"uniques":[],"fks":[{"n":1,"col":"round_id","del":"c","ref":"golf.round"},{"n":1,"col":"tee_result","del":"a","ref":"golf.shot_result"},{"n":1,"col":"tee_club","del":"a","ref":"golf.club"},{"n":1,"col":"approach_result","del":"a","ref":"golf.shot_result"},{"n":1,"col":"approach_club","del":"a","ref":"golf.club"}]},"course_hole":{"cols":[{"n":"course_id","t":"integer","nn":true,"pk":true,"auto":null},{"n":"hole_number","t":"smallint","nn":true,"pk":true,"auto":null},{"n":"par","t":"smallint","nn":true,"pk":false,"auto":null},{"n":"hcp_index","t":"smallint","nn":true,"pk":false,"auto":null}],"uniques":[["course_id","hcp_index"]],"fks":[{"n":1,"col":"course_id","del":"a","ref":"golf.course"}]},"shot_result":{"cols":[{"n":"result_code","t":"text","nn":true,"pk":true,"auto":null},{"n":"direction","t":"text","nn":true,"pk":false,"auto":null},{"n":"landed","t":"text","nn":true,"pk":false,"auto":null},{"n":"is_playable","t":"boolean","nn":true,"pk":false,"auto":"generated"}],"uniques":[],"fks":[]}};
+const N={ // note per source column: rule or meaning
+course:{course_id:'Generated by the database',name:'',city:'',region:'State or province',country:''},
+course_hole:{course_id:'',hole_number:'1 to 18',par:'3 to 6',hcp_index:'1 to 18. 1 is the hardest hole'},
+tee:{tee_id:'Generated by the database',course_id:'',name:'Such as White or Blue',course_rating:'25 to 90',slope_rating:'55 to 155'},
+tee_hole:{tee_id:'',hole_number:'1 to 18',yardage:'40 to 800'},
+club:{club_code:'Such as driver, 3w, 7i, pw',name:'',club_type:'driver, wood, hybrid, iron, wedge or putter',sort_order:'Longest to shortest, for charts'},
+shot_result:{result_code:'Such as fairway or bunker_right',direction:'on_target, left, right, long or short',landed:'fairway, green, rough_or_other, bunker, water, out_of_bounds, lost or out_unknown',is_playable:'Calculated from landed'},
+round:{round_id:'Generated by the database',source_key:'Lets a CSV be reloaded without duplicates',played_on:'',tee_id:'Also identifies the course',segment:'full, front or back',tracking_level:'strokes, putts or full',weather:'Recent rounds only',temperature_f:'-20 to 130',wind_mph:'0 to 100',course_condition:'Recent rounds only'},
+hole_score:{round_id:'Deleting a round deletes its holes',hole_number:'1 to 18',strokes:'1 to 25, penalties included',putts:'0 or more. Empty means not recorded',first_putt_distance_ft:'0 to 200. Needs at least one putt',penalties:'Penalty strokes, 0 or more',tee_result:'Never fairway on a par 3',tee_club:'',approach_distance_yds:'1 to 700. Distance to the pin',approach_result:'Never fairway. Empty on par 3s',approach_club:'Empty on par 3s'}};
+const D={course:['course','One row per course.'],course_hole:['course','One row per hole on a course. Par and handicap index are the same from every tee.'],tee:['course','One row per set of tees on a course.'],tee_hole:['course','One row per hole from each tee.'],club:['refr','One row per club in the bag.'],shot_result:['refr','One row per result code, split into direction and landing spot.'],round:['play','One row per round played, finished or not.'],hole_score:['play','One row per hole played.']};
+const X={hole_score:['Putts plus penalties must be fewer than strokes, because the tee shot is neither.','The check_hole_score trigger applies four more rules, listed below.']};
+const src={};
+for(const t in PG){const p=PG[t],fk=Object.fromEntries(p.fks.map(f=>[f.col,f.ref.replace('golf.','')]));
+ src[t]={g:D[t][0],d:D[t][1],x:[...p.uniques.filter(u=>u.length>1).map(u=>'Unique together: '+u.join(', ')+'.'),...(X[t]||[])],
+ c:p.cols.map(c=>({n:c.n,t:c.t.replace('numeric','decimal'),nn:c.nn,pk:c.pk,fk:fk[c.n],uk:p.uniques.some(u=>u.length==1&&u[0]==c.n),m:N[t][c.n]}))}}
+const T=(g,d,s,x=[])=>({g,d,x,c:s.trim().split('\n').map(l=>{const[n,t,k,m='']=l.split('|').map(v=>v.trim());return{n,t:t.replace('?',''),nn:!t.includes('?'),pk:/P/.test(k),fk:(k.match(/>(\w+)/)||[])[1],m}})});
+const wh={
+fct_round:T('play','One row per round.',`round_id|string|P|
+date_key|date|>dim_date|
+tee_id|int64|>dim_tee|
+segment|string||full, front or back
+tracking_level|string||strokes, putts or full
+weather|string?||Recent rounds only
+temperature_f|int64?||Recent rounds only
+wind_mph|int64?||Recent rounds only
+course_condition|string?||Recent rounds only
+holes_expected|int64||9 or 18
+holes_recorded|int64||
+is_complete|bool||Recorded holes match expected holes
+strokes|int64||
+par|int64||Par of the holes recorded
+to_par|int64||strokes - par
+putts|int64?||
+penalties|int64?||
+gir_pct|float64?||Share of holes with a green in regulation
+fairway_pct|float64?||Share of par 4s and 5s with the fairway hit
+three_putts|int64?||Holes with three or more putts`),
+handicap_history:T('refr','ML dataset. One row per finished 18-hole round.',`round_id|string|P>fct_round|
+adjusted_score|int64||Score after the per-hole cap
+differential|float64||(113 / slope) x (adjusted score - rating)
+handicap_index|float64?||Unofficial. Empty until enough rounds exist`),
+dim_date:T('course','One row per day.',`date_key|date|P|
+year|int64||
+month|int64||
+season|string||`),
+dim_tee:T('course','One row per tee, with its course details.',`tee_id|int64|P|
+course_name|string||
+city|string||
+region|string||State or province
+country|string||
+tee_name|string||
+course_rating|numeric||
+slope_rating|int64||
+total_yardage|int64||`),
+dim_hole:T('course','One row per hole from each tee.',`tee_id|int64|P|
+hole_number|int64|P|
+par|int64||
+hcp_index|int64||1 is the hardest hole
+yardage|int64||
+yardage_band|string||Groups similar lengths for charts`),
+simulation_results:T('refr','ML dataset. One row per what-if scenario.',`scenario|string|P|Such as fewer three-putts
+strokes_saved|float64||Average per round
+saved_low|float64||Low end of the range
+saved_high|float64||High end of the range`),
+model_metrics:T('refr','ML dataset. One row per model, run and measure.',`model_name|string|P|
+run_id|string|P|The MLflow run
+metric|string|P|Such as log loss or mean absolute error
+value|float64||
+baseline_value|float64||Score of the simple baseline`),
+fct_hole:T('play','One row per hole played.',`round_id|string|P>fct_round|
+date_key|date|>dim_date|
+tee_id|int64|>dim_tee|Also links to dim_hole, with hole_number
+hole_number|int64|P>dim_hole|Links to dim_hole, with tee_id
+tee_result|string?|>dim_shot_result|
+approach_result|string?|>dim_shot_result|
+tee_club|string?|>dim_club|
+approach_club|string?|>dim_club|
+strokes|int64||Penalties included
+putts|int64?||
+penalties|int64?||
+first_putt_distance_ft|int64?||
+approach_distance_yds|int64?||
+to_par|int64||strokes - par
+is_gir|bool?||strokes - putts <= par - 2
+is_fairway_hit|bool?||Tee result is fairway or green, on par 4s and 5s
+is_three_putt|bool?||putts >= 3
+is_scramble|bool?||Par or better after missing the green. Empty when the green was hit
+is_tee_shot_out|bool?||Tee shot was not playable
+lost_putting|int64?||putts - 2
+lost_penalties|int64?||penalties
+lost_reaching_green|int64?||(strokes - putts - penalties) - (par - 2)`,['The three lost columns always add up to to_par. They are not true strokes gained.']),
+hole_score_predictions:T('refr','ML dataset. One row per predicted hole in the test period.',`round_id|string|P>fct_hole|Links with hole_number
+hole_number|int64|P>fct_hole|Links with round_id
+run_id|string|P|The MLflow run
+predicted_strokes|float64||
+actual_strokes|int64||`),
+dim_shot_result:T('course','One row per result code.',`result_code|string|P|
+direction|string||
+landed|string||
+is_playable|bool||`),
+dim_club:T('course','One row per club.',`club_code|string|P|
+name|string||
+club_type|string||
+sort_order|int64||Longest to shortest`),
+green_hit_predictions:T('refr','ML dataset. One row per distance and club.',`distance_yds|int64|P|
+club_code|string|P>dim_club|
+green_probability|float64||Chance of hitting the green
+shots_observed|int64||How many real shots back it up`)};
+// edge: child, column, parent, lane (px from the child), route, label for vertical links, one-to-one
+const V={source:{t:src,sel:'hole_score',cols:[['course','course_hole'],['tee','tee_hole'],['round','hole_score'],['shot_result','club']],
+ e:[['course_hole','course_id','course','v'],['tee','course_id','course',42],['tee_hole','tee_id','tee','v'],['round','tee_id','tee',42],['hole_score','round_id','round','v'],['hole_score','tee_result','shot_result',62],['hole_score','tee_club','club',36],['hole_score','approach_result','shot_result',49],['hole_score','approach_club','club',23]],
+ intro:'The Postgres database that holds every round: 8 tables, 46 columns and 9 foreign keys. Select a table to trace its links and see its rules.'},
+warehouse:{t:wh,sel:'fct_hole',cols:[['fct_round','handicap_history'],['dim_date','dim_tee','dim_hole','simulation_results','model_metrics'],['fct_hole','hole_score_predictions'],['dim_shot_result','dim_club','green_hit_predictions']],
+ e:[['fct_round','date_key','dim_date',36],['fct_round','tee_id','dim_tee',52],['handicap_history','round_id','fct_round','v',1],['fct_hole','round_id','fct_round','over'],['fct_hole','date_key','dim_date',30],['fct_hole','tee_id','dim_tee',42],['fct_hole','hole_number','dim_hole',54],['fct_hole','tee_result','dim_shot_result',62],['fct_hole','approach_result','dim_shot_result',49],['fct_hole','tee_club','dim_club',36],['fct_hole','approach_club','dim_club',23],['hole_score_predictions','round_id','fct_hole','v'],['green_hit_predictions','club_code','dim_club','v']],
+ intro:'The BigQuery star schema that feeds the dashboard and models. The marts tables are built. The ml tables are still planned, so their columns may change.'}};
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const W=294,G=86,R=25,H=56,GAP=66,M=26;let view='source',sel,trace=null,keys=false,zoom=1,size=[1,1];
+const one='<path d="M8-6V6M13-6V6"/>',zone='<path d="M8-6V6"/><circle cx="17" r="4.5"/>',many='<path d="M0-7 12 0 0 7"/><circle cx="17" r="4.5"/>',solo='<path d="M8-6V6"/><circle cx="17" r="4.5"/>';
+const gl=(g,x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})">${g}</g>`;
+function draw(){const v=V[view],P={};
+ const rows=t=>v.t[t].c.filter(c=>!keys||c.pk||c.fk),hh=t=>H+rows(t).length*R+6;
+ const tall=v.cols.map(c=>c.reduce((s,t)=>s+hh(t)+GAP,-GAP)),mx=Math.max(...tall),top=view=='warehouse'?M+26:M;
+ v.cols.forEach((c,i)=>{let y=top+(mx-tall[i])/2;c.forEach(t=>{P[t]={x:M+i*(W+G),y,h:hh(t),i};y+=hh(t)+GAP})});
+ const ry=(t,n)=>P[t].y+H+rows(t).findIndex(c=>c.n==n)*R+R/2-3;
+ const E=v.e.map(([a,f,b,l,uni],i)=>{const A=P[a],B=P[b],c=v.t[a].c.find(c=>c.n==f),pk=b=='fct_hole'?null:v.t[b].c.filter(c=>c.pk).at(-1).n;
+  const pg=c.nn?one:zone,cg=uni?solo:many;let d,g;
+  if(l=='v'){const x=A.x+W/2,y1=B.y+B.h;d=`M${x} ${y1}V${A.y}`;g=gl(pg,x,y1,90)+gl(cg,x,A.y,-90)+`<text x="${x+14}" y="${(y1+A.y)/2+4}">${b=='fct_hole'?'round_id + hole_number':f}</text>`}
+  else if(l=='over'){const y=ry(a,f),q=ry(b,pk),x1=B.x+W;d=`M${A.x} ${y}H${A.x-24}V${M-6}H${x1+24}V${q}H${x1}`;g=gl(cg,A.x,y,180)+gl(pg,x1,q,0)}
+  else{const L=B.i<A.i,x=L?A.x:A.x+W,z=L?B.x+W:B.x,m=L?x-l:x+l,y=ry(a,f),q=ry(b,pk);d=`M${x} ${y}H${m}V${q}H${z}`;g=gl(cg,x,y,L?180:0)+gl(pg,z,q,L?0:180)}
+  return`<g class="e" data-a="${a}" data-b="${b}" data-f="${f}" data-p="${pk||''}"><title>${a}.${f} links to ${b}</title><path d="${d}"${c.pk?'':' stroke-dasharray="6 4"'}/>${g}</g>`}).join('');
+ const Q=$('q').value.trim().toLowerCase();
+ const B=Object.keys(P).map(t=>{const p=P[t],o=v.t[t];return`<g class="t ${o.g}${t==sel?' sel':''}" data-t="${t}" tabindex="0" role="button" aria-label="${t}, ${o.c.length} columns" transform="translate(${p.x} ${p.y})"><rect class="box" width="${W}" height="${p.h}" rx="5"/><path class="hd" d="M0 5a5 5 0 0 1 5-5H${W-5}a5 5 0 0 1 5 5V46H0Z"/><text class="h ht" x="12" y="20">${t}</text><text class="sub ht" x="12" y="37">${view=='source'?'golf':/^(fct|dim)/.test(t)?'marts':'ml'} · ${o.c.length} columns</text>${rows(t).map((c,i)=>`<g class="r${Q&&c.n.includes(Q)?' hit':''}" data-c="${c.n}" transform="translate(0 ${H+i*R-3})"><rect class="row" x="1" width="${W-2}" height="${R}"/><text class="k" x="10" y="17">${[c.pk&&'PK',c.fk&&'FK',c.uk&&'UK'].filter(Boolean).join(' ')}</text><text x="62" y="17">${c.n}</text><text class="ty" x="${W-10}" y="17" text-anchor="end">${c.t}${c.nn?'':'?'}</text></g>`).join('')}</g>`}).join('');
+ size=[2*M+4*W+3*G,top+mx+M];const s=$('erd');s.setAttribute('viewBox',`0 0 ${size}`);s.innerHTML=E+B;scale();lit(trace)}
+function scale(){$('erd').setAttribute('width',size[0]*zoom);$('erd').setAttribute('height',size[1]*zoom)}
+function lit(t){const s=$('erd');s.classList.toggle('act',!!t);s.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));if(!t)return;
+ s.querySelectorAll('.e').forEach(e=>{const d=e.dataset;if(d.a!=t&&d.b!=t)return;e.classList.add('on');const on=(q,c)=>s.querySelector(`[data-t="${q}"] [data-c="${c}"]`)?.classList.add('on');
+  on(d.a,d.f);if(d.p)on(d.b,d.p);if(d.b=='fct_hole'){on(d.a,'hole_number');on(d.b,'round_id');on(d.b,'hole_number')}if(d.b=='dim_hole'){on(d.a,'tee_id');on(d.b,'tee_id')}})}
+function info(){const o=V[view].t[sel];$('tn').textContent=sel;$('td').textContent=o.d;
+ $('tb').innerHTML=o.c.map(c=>`<tr><td data-l="Column"><code>${c.n}</code></td><td data-l="Type">${c.t}</td><td data-l="Key">${[c.pk&&'Primary',c.fk&&'Links to '+c.fk,c.uk&&'Unique'].filter(Boolean).join('. ')}</td><td data-l="Empty?">${c.nn?'No':'Yes'}</td><td data-l="Rule">${esc(c.m)}</td></tr>`).join('');
+ $('tr').innerHTML=o.x.map(x=>`<li>${esc(x)}</li>`).join('')}
+function pick(t){sel=trace=t;$('erd').querySelectorAll('.t').forEach(e=>e.classList.toggle('sel',e.dataset.t==t));lit(t);info()}
+function show(n){view=n;trace=null;sel=V[n].sel;for(const k in V)$('v-'+k).setAttribute('aria-pressed',k==n);$('intro').textContent=V[n].intro;$('src').hidden=$('copy').hidden=n!='source';$('wh').hidden=n=='source';draw();info()}
+const route=()=>show(location.hash=='#warehouse'?'warehouse':'source');
+$('key').innerHTML=[[one,'exactly one'],[zone,'zero or one'],[many,'zero or many']].map(([g,l])=>`<span><svg viewBox="-2 -8 46 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 0H44"/>${g}</svg>${l}</span>`).join('')+'<span>Solid line: link is part of the primary key</span><span>Dashed line: ordinary link</span><span>Type ending in ?: can be empty</span>';
+$('codes').innerHTML='<thead><tr><th>Landed</th><th>Codes</th><th>Playable</th></tr></thead><tbody>'+[['Rough or other','',1],['Bunker','bunker_',1],['Water','water_',0],['Out of bounds','ob_',0],['Lost ball','lost_',0],['Out, reason unknown','out_',0]].map(([l,p,y])=>`<tr><td>${l}</td><td>${['left','right','long','short'].map(d=>`<code>${p+d}</code>`).join(', ')}</td><td>${y?'Yes':'<span class="no">No</span>'}</td></tr>`).join('')+'</tbody>';
+for(const k in V)$('v-'+k).onclick=()=>{location.hash=k;show(k)};
+addEventListener('hashchange',route);
+const at=e=>e.target.closest('.t')?.dataset.t,s=$('erd');
+s.onclick=e=>{const t=at(e);t?pick(t):lit(trace=null)};s.onkeydown=e=>{if((e.key=='Enter'||e.key==' ')&&at(e)){e.preventDefault();pick(at(e))}};
+s.onpointerover=e=>{if(e.pointerType=='mouse')lit(at(e)||trace)};s.onpointerleave=()=>lit(trace);
+$('q').oninput=draw;$('keys').onclick=()=>{keys=!keys;$('keys').setAttribute('aria-pressed',keys);draw()};
+$('in').onclick=()=>{zoom=Math.min(2,zoom+.15);scale()};$('out').onclick=()=>{zoom=Math.max(.3,zoom-.15);scale()};$('fit').onclick=()=>{zoom=$('stage').clientWidth/size[0];scale()};
+$('copy').onclick=async()=>{let m='Copied';try{await navigator.clipboard.writeText($('sql').textContent)}catch{m='Copy blocked'}$('copy').textContent=m;setTimeout(()=>$('copy').textContent='Copy SQL',1600)};
+route();
+}</script></body></html>

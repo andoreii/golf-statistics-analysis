@@ -1,0 +1,12 @@
+name: golf
+version: "1.0"
+profile: golf
+
+models:
+  golf:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
