@@ -4,7 +4,7 @@ Where am I losing strokes, and what should I practise to lower my scores fastest
 
 An end-to-end data project on 300–400 of my own golf rounds since March 2024. See [PLAN.md](PLAN.md) for the full design and [docs/erd.html](docs/erd.html) for the database diagram.
 
-**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built and run from one Airflow trigger (phase 3). Connecting GitHub and Supabase is next. Everything in `data/sample/` is made up.
+**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built and run from one Airflow trigger (phase 3). Supabase is connected. GitHub is next. Everything in `data/sample/` is made up.
 
 ## Run it
 
@@ -58,6 +58,13 @@ If the refresh stops working:
 
 - **Supabase paused the project** after about a week without use: restore it from the Supabase dashboard.
 - **GitHub turned the schedule off** after 60 days without repository activity: enable it again on the Actions page.
+
+## Use Supabase
+
+1. Create a free project, then run `db/schema.sql` once in its SQL Editor.
+2. Set `DATABASE_URL` in `.env` to its Session pooler connection string. Every command, and Airflow, then uses Supabase instead of the local database.
+
+The tables are in their own `golf` schema with row level security on, so Supabase's public API can't reach them.
 
 ## Load real data
 
