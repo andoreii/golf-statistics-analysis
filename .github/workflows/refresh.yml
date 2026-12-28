@@ -25,6 +25,7 @@ jobs:
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --frozen --no-dev
+      - run: uv run --no-dev dbt debug --project-dir dbt --profiles-dir dbt # Google sign-in works
       - run: uv run --no-dev python -m pipeline.extract
       - run: uv run --no-dev dbt build --project-dir dbt --profiles-dir dbt
       - run: uv run --no-dev python -m pipeline.reconcile
