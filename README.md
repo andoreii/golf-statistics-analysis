@@ -4,7 +4,7 @@ Where am I losing strokes, and what should I practise to lower my scores fastest
 
 An end-to-end data project on 300–400 of my own golf rounds since March 2024. See [PLAN.md](PLAN.md) for the full design and [docs/erd.html](docs/erd.html) for the database diagram.
 
-**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built. Automation is next. Everything in `data/sample/` is made up.
+**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built and run from one Airflow trigger (phase 3). Connecting GitHub and Supabase is next. Everything in `data/sample/` is made up.
 
 ## Run it
 
@@ -34,6 +34,30 @@ uv run --env-file .env python -m pipeline.reconcile
 3. `reconcile` fails if the finished tables don't add up to the same totals as Postgres.
 
 Every run replaces everything. Tables expire 60 days after the last run.
+
+## Run everything at once
+
+Airflow runs the load and all three warehouse steps in order.
+
+```bash
+docker compose --profile airflow up -d --build --wait
+```
+
+Open <http://localhost:8080>, choose `golf_pipeline` and trigger it. Pick `data/sample` for both folders to use the made-up rounds. Stop it with `docker compose --profile airflow stop airflow`.
+
+On GitHub, `ci.yml` tests every change. `refresh.yml` rebuilds the warehouse from Supabase every Monday, or when started by hand. It needs:
+
+| Kind | Name | Value |
+|---|---|---|
+| Secret | `DATABASE_URL` | Supabase's Session pooler connection string |
+| Variable | `GCP_PROJECT` | Google Cloud project ID |
+| Variable | `GCP_SERVICE_ACCOUNT` | Service account email |
+| Variable | `GCP_WORKLOAD_IDENTITY_PROVIDER` | Full provider name, for Google's keyless sign-in |
+
+If the refresh stops working:
+
+- **Supabase paused the project** after about a week without use: restore it from the Supabase dashboard.
+- **GitHub turned the schedule off** after 60 days without repository activity: enable it again on the Actions page.
 
 ## Load real data
 

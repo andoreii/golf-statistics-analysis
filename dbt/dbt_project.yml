@@ -2,6 +2,9 @@ name: golf
 version: "1.0"
 profile: golf
 
+flags:
+  send_anonymous_usage_stats: false
+
 models:
   golf:
     staging:

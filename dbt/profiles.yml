@@ -3,8 +3,7 @@ golf:
   outputs:
     dev:
       type: bigquery
-      method: service-account
-      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS') }}"
+      method: oauth  # finds the key through GOOGLE_APPLICATION_CREDENTIALS, or GitHub's keyless sign-in
       project: "{{ env_var('GCP_PROJECT') }}"
       dataset: marts
       location: US

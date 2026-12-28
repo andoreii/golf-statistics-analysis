@@ -12,5 +12,35 @@ services:
       test: pg_isready -h localhost -U postgres -d golf
       interval: 2s
       retries: 30
+
+  # docker compose --profile airflow up -d --build --wait, then open http://localhost:8080
+  airflow:
+    profiles: [airflow]
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    # Inside Docker the local database is "db", not localhost. Other addresses pass through unchanged.
+    command: bash -c 'export DATABASE_URL="$${DATABASE_URL/localhost:54329/db:5432}"; exec airflow standalone'
+    env_file: .env
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/bigquery-key.json
+      DBT_TARGET_PATH: /tmp/dbt/target
+      DBT_LOG_PATH: /tmp/dbt/logs
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      # No login: the port below is only reachable from this computer.
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      # shortcut: run history lives in the container, add a volume if it needs to survive a rebuild
+      - .:/project:ro
+      - ./airflow/dags:/opt/airflow/dags:ro
+      - ${GOOGLE_APPLICATION_CREDENTIALS:-/dev/null}:/run/bigquery-key.json:ro
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: curl -fsS http://localhost:8080/api/v2/monitor/health
+      interval: 5s
+      retries: 40
 volumes:
   pgdata:
