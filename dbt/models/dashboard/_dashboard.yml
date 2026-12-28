@@ -1,0 +1,79 @@
+models:
+  - name: shots
+    description: Every recorded tee shot and approach, with what it was aimed at. Not a table, only shared SQL.
+  - name: dashboard_totals
+    description: Shares and splits that must add up. Not a table, only used by the test here.
+    columns:
+      - name: adds_up
+        data_tests:
+          - accepted_values: {arguments: {values: [true], quote: false}}
+
+  - name: dash_summary
+    description: One row about the whole data set. Counts every round, finished or not.
+    columns:
+      - {name: total_rounds, data_tests: [not_null]}
+      - {name: is_made_up, description: "True when every course name starts with Sample.", data_tests: [not_null]}
+  - name: dash_rounds
+    description: One row per finished 18-hole round.
+    columns:
+      - {name: round_id, data_tests: [unique, not_null]}
+      - {name: played_on, data_tests: [not_null]}
+      - {name: to_par, data_tests: [not_null]}
+      - {name: greens_hit, description: "Greens in regulation, from strokes and putts. Empty when putts were not recorded."}
+      - {name: average_last_10, description: "Average to_par of this round and the 9 before. Empty until there are 10."}
+  - name: dash_score_mix
+    description: One row per period and result, from every recorded hole.
+    data_tests:
+      - unique: {arguments: {column_name: "period || '/' || result"}}
+  - name: dash_strokes_split
+    description: One row per period and category, on holes with both putts and penalties. Not true strokes gained.
+    columns:
+      - {name: strokes_per_18, description: "Strokes over par per 18 holes. Putting counts putts above two a hole, so it can be below zero.", data_tests: [not_null]}
+    data_tests:
+      - unique: {arguments: {column_name: "period || '/' || category"}}
+  - name: dash_by_par
+    description: One row per par, from every recorded hole.
+    columns:
+      - {name: par, data_tests: [unique, not_null]}
+  - name: dash_hole_grid
+    description: One row per course and hole, from every tee played.
+    columns:
+      - {name: yardage, description: From the most-played tee., data_tests: [not_null]}
+    data_tests:
+      - unique: {arguments: {column_name: "course_name || '/' || hole_number"}}
+  - name: dash_courses
+    description: One row per course and tee, from finished 18-hole rounds.
+    data_tests:
+      - unique: {arguments: {column_name: "course_name || '/' || tee_name"}}
+  - name: dash_misses
+    description: One row per shot type, direction and landing spot that has happened.
+    data_tests:
+      - unique: {arguments: {column_name: "shot || '/' || direction || '/' || landing"}}
+  - name: dash_clubs
+    description: One row per role and club.
+    columns:
+      - {name: typical_yards, description: "Median distance to the green. Empty for tee."}
+      - {name: out_share, description: "Overlaps the four direction shares, because an out shot also has a direction."}
+    data_tests:
+      - unique: {arguments: {column_name: "role || '/' || club_code"}}
+  - name: dash_green_by_distance
+    description: One row per 20-yard band of shots at the green.
+    columns:
+      - {name: from_yards, data_tests: [unique, not_null]}
+      - {name: low, description: "Low end of the 95% Wilson interval for hit_rate."}
+  - name: dash_putting
+    description: One row per first-putt distance band, on holes where that distance was recorded.
+    columns:
+      - {name: band, data_tests: [unique, not_null]}
+  - name: dash_mistakes
+    description: One row per simulator scenario, with how often the mistake happens.
+    columns:
+      - name: scenario
+        data_tests:
+          - unique
+          # the same names as ml/simulate.py, because the dashboard joins on them
+          - accepted_values:
+              arguments:
+                values: [fewer three-putts, fewer penalties, more greens hit, more fairways hit, more up-and-downs]
+      - {name: per_18, data_tests: [not_null]}
+      - {name: holes, description: "All holes counted, not only those with the mistake."}

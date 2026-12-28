@@ -35,7 +35,8 @@ def scenarios(holes):
         "fewer penalties": (holes["penalties"] > 0, holes["penalties"], None),
         "more greens hit": (~gir, without_penalties, gir),
         "more fairways hit": (holes["is_fairway_hit"].eq(False), without_penalties, fairway),
-        "more up-and-downs": (holes["is_scramble"].eq(False), pd.Series(1, holes.index), None),
+        # an up-and-down makes par, so a failed one costs every stroke over it
+        "more up-and-downs": (holes["is_scramble"].eq(False), without_penalties - holes["par"], None),
     }
 
 

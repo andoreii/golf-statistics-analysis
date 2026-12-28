@@ -112,6 +112,7 @@ Known limits, accepted for now:
 | `raw` | Exact copies of the eight Postgres tables, plus `_loaded_at` |
 | `staging` | One cleaned view per raw table |
 | `marts` | Star schema for analysis |
+| `dashboard` | One small table per chart, for the web pages and Tableau |
 | `ml` | Handicap, predictions, simulation results, model metrics |
 
 ### Facts
@@ -170,7 +171,7 @@ The three "lost" columns always add up to `to_par`, so every stroke over par is 
 
 ## 6. Analytics
 
-Tableau dashboard pages:
+The design lives in `docs/dashboard/` as web pages, and Tableau follows it. Every chart title states its finding and is worked out from the data. Tableau dashboard pages:
 
 1. **Overview:** scoring trend, handicap trend and best rounds.
 2. **Where strokes go:** the three-way strokes-lost split, by par and over time.
@@ -213,6 +214,7 @@ The handicap is unofficial. It leaves out the daily playing-conditions adjustmen
 
 ```text
 docs/erd.html      interactive ERD
+docs/dashboard/    the dashboard as web pages, with sample data
 data/raw/          round CSVs (not in Git)
 data/courses/      courses.csv, holes.csv, tees.csv
 data/clubs.csv     every club, longest to shortest
@@ -221,7 +223,7 @@ db/schema.sql      the Postgres schema
 pipeline/          load, extract, reconcile, handicap, export
 ml/                green_hit, hole_score, simulate
 mlruns/            MLflow history (not in Git)
-dbt/               staging, marts, tests
+dbt/               staging, marts, dashboard, tests
 airflow/           one DAG and its Docker image
 compose.yml        local Postgres and Airflow
 notebooks/         exploratory analysis
@@ -240,7 +242,7 @@ Real CSVs come later, so phases 1–5 are built and tested on clearly labelled m
 | 2. Warehouse (built) | Extract, dbt models, dbt tests | Totals in BigQuery match Postgres |
 | 3. Automation (built) | Airflow DAG, CI, weekly refresh | The full pipeline runs from one trigger |
 | 4. Statistics and ML (built) | Handicap, two models, simulator, MLflow | Each is compared with its baseline |
-| 5. Dashboard | Google Sheets export, Tableau pages | The dashboard works on sample data |
+| 5. Dashboard (web design and Sheets feed built, Tableau next) | Google Sheets export, Tableau pages | The dashboard works on sample data |
 | 6. Real data | Load my CSVs, fix mismatches, retrain, write findings | The published dashboard answers the main question |
 
 ## 11. What I need to provide

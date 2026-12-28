@@ -35,4 +35,6 @@ with DAG(
     handicap = BashOperator(task_id="handicap", bash_command=f"{BIN}/python -m pipeline.handicap")
     models = BashOperator(task_id="models_and_simulator", bash_command=f"{BIN}/python -m ml")
 
-    load >> extract >> dbt >> reconcile >> [handicap, models]
+    export = BashOperator(task_id="export_to_google_sheets", bash_command=f"{BIN}/python -m pipeline.export")
+
+    load >> extract >> dbt >> reconcile >> [handicap, models] >> export

@@ -4,7 +4,7 @@ Where am I losing strokes, and what should I practise to lower my scores fastest
 
 An end-to-end data project on 300–400 of my own golf rounds since March 2024. See [PLAN.md](PLAN.md) for the full design and [docs/erd.html](docs/erd.html) for the database diagram.
 
-**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built and run from one Airflow trigger (phase 3). GitHub tests every change and refreshes everything from Supabase every week. The handicap, models and simulator (phase 4) are built. The dashboard is next. Everything in `data/sample/` is made up.
+**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built and run from one Airflow trigger (phase 3). GitHub tests every change and refreshes everything from Supabase every week. The handicap, models and simulator (phase 4) are built. The dashboard design and its Google Sheets feed are done, and the Tableau version is next (phase 5). Everything in `data/sample/` is made up.
 
 ## Run it
 
@@ -51,6 +51,18 @@ uv run --env-file .env python -m ml
 | `model_metrics` | Did each model beat its simple baseline, and which one was used? |
 
 Models learn from earlier rounds and are checked on later ones. A model that can't beat its baseline isn't used.
+
+## See the dashboard
+
+Open [docs/dashboard/index.html](docs/dashboard/index.html) in a browser. It needs no server, and it is the design the Tableau dashboard follows. The `dashboard` tables behind it are built by `dbt build`.
+
+```bash
+uv run --env-file .env python -m pipeline.export docs/dashboard/data.js
+```
+
+This refreshes the numbers on the web pages. If `GOOGLE_SHEET_ID` is set in `.env`, it also replaces one tab per table in that Google Sheet, which feeds Tableau. Turn on the Google Sheets API in the Google Cloud project, and share the sheet with the service account as an editor.
+
+## Compare model runs
 
 To compare past runs, start MLflow and open <http://localhost:5000>:
 

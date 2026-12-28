@@ -31,7 +31,7 @@ def test_savings_worked_out_by_hand(holes):
         # Par 4s missed in 6 and 5 without penalties, against 4 when hit. No par 3 green was hit to compare.
         "more greens hit": 3 * per_mistake,
         "more fairways hit": 1.5 * per_mistake,  # 6 against an average of 4.5
-        "more up-and-downs": 2 * per_mistake,
+        "more up-and-downs": 3 * per_mistake,  # 2 over par without the penalty, and 1 over
     })
 
 
