@@ -235,7 +235,7 @@ Real CSVs come later, so phases 1–5 are built and tested on clearly labelled m
 | 0. Prove the free tools (done) | Load, rebuild and test one table in the BigQuery sandbox through dbt | It works with no billing account |
 | 1. Source database (built) | Schema, course files, sample rounds, loader | Loading the same file twice changes nothing |
 | 2. Warehouse (built) | Extract, dbt models, dbt tests | Totals in BigQuery match Postgres |
-| 3. Automation (built, weekly refresh not switched on yet) | Airflow DAG, CI, weekly refresh | The full pipeline runs from one trigger |
+| 3. Automation (built) | Airflow DAG, CI, weekly refresh | The full pipeline runs from one trigger |
 | 4. Statistics and ML | Handicap, two models, simulator, MLflow | Each is compared with its baseline |
 | 5. Dashboard | Google Sheets export, Tableau pages | The dashboard works on sample data |
 | 6. Real data | Load my CSVs, fix mismatches, retrain, write findings | The published dashboard answers the main question |

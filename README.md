@@ -4,7 +4,7 @@ Where am I losing strokes, and what should I practise to lower my scores fastest
 
 An end-to-end data project on 300–400 of my own golf rounds since March 2024. See [PLAN.md](PLAN.md) for the full design and [docs/erd.html](docs/erd.html) for the database diagram.
 
-**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built and run from one Airflow trigger (phase 3). Supabase is connected and GitHub tests every change. The weekly refresh is not switched on yet. Everything in `data/sample/` is made up.
+**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built and run from one Airflow trigger (phase 3). GitHub tests every change and refreshes the warehouse from Supabase every week. Everything in `data/sample/` is made up.
 
 ## Run it
 
