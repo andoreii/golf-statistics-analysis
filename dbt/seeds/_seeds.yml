@@ -1,0 +1,5 @@
+seeds:
+  - name: hole_shapes
+    description: Outlines of the rough, fairway, green and sand in the two hole drawings, from docs/dashboard/shots.js.
+  - name: hole_slots
+    description: Places where a dot can go in the hole drawings, in the order they fill up.

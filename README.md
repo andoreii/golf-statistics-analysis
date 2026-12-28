@@ -4,7 +4,7 @@ Where am I losing strokes, and what should I practise to lower my scores fastest
 
 An end-to-end data project on 300–400 of my own golf rounds since March 2024. See [PLAN.md](PLAN.md) for the full design and [docs/erd.html](docs/erd.html) for the database diagram.
 
-**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built and run from one Airflow trigger (phase 3). GitHub tests every change and refreshes everything from Supabase every week. The handicap, models and simulator (phase 4) are built. The dashboard design and its Google Sheets feed are done, and the Tableau version is next (phase 5). Everything in `data/sample/` is made up.
+**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built and run from one Airflow trigger (phase 3). GitHub tests every change and refreshes everything from Supabase every week. The handicap, models and simulator (phase 4) are built. The dashboard is built as web pages and in Tableau, fed by a Google Sheet, and is not published yet (phase 5). Everything in `data/sample/` is made up.
 
 ## Run it
 
@@ -61,6 +61,19 @@ uv run --env-file .env python -m pipeline.export docs/dashboard/data.js
 ```
 
 This refreshes the numbers on the web pages. If `GOOGLE_SHEET_ID` is set in `.env`, it also replaces one tab per table in that Google Sheet, which feeds Tableau. Turn on the Google Sheets API in the Google Cloud project, and share the sheet with the service account as an editor.
+
+### Build it in Tableau
+
+The Tableau workbook is written by code: `tableau/charts.py` describes the four pages and `tableau/build.py` turns them into a file Tableau opens.
+
+1. In Tableau Public, connect to the Google Sheet, drag in the `rounds` tab, and save the workbook with File > Save As. This gives the script a working connection to copy.
+2. Build the dashboard from it:
+
+```bash
+uv run --env-file .env --with tableauhyperapi python -m tableau.build saved-by-tableau.twb golf-dashboard.twbx
+```
+
+Titles are worked out inside Tableau, so they change with the data. Tableau files hold my account and sheet ID, so Git ignores them.
 
 ## Compare model runs
 

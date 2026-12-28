@@ -215,6 +215,7 @@ The handicap is unofficial. It leaves out the daily playing-conditions adjustmen
 ```text
 docs/erd.html      interactive ERD
 docs/dashboard/    the dashboard as web pages, with sample data
+tableau/           the Tableau workbook, written by code
 data/raw/          round CSVs (not in Git)
 data/courses/      courses.csv, holes.csv, tees.csv
 data/clubs.csv     every club, longest to shortest
@@ -242,7 +243,7 @@ Real CSVs come later, so phases 1–5 are built and tested on clearly labelled m
 | 2. Warehouse (built) | Extract, dbt models, dbt tests | Totals in BigQuery match Postgres |
 | 3. Automation (built) | Airflow DAG, CI, weekly refresh | The full pipeline runs from one trigger |
 | 4. Statistics and ML (built) | Handicap, two models, simulator, MLflow | Each is compared with its baseline |
-| 5. Dashboard (web design and Sheets feed built, Tableau next) | Google Sheets export, Tableau pages | The dashboard works on sample data |
+| 5. Dashboard (built, not published yet) | Google Sheets export, Tableau pages | The dashboard works on sample data |
 | 6. Real data | Load my CSVs, fix mismatches, retrain, write findings | The published dashboard answers the main question |
 
 ## 11. What I need to provide

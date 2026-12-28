@@ -18,23 +18,46 @@ TABLES = {
     "summary": "select * from dashboard.dash_summary",
     "rounds": "select * from dashboard.dash_rounds order by played_on, round_id",
     "score_mix": "select * from dashboard.dash_score_mix order by period, sort_order",
+    "scorecard": "select * from dashboard.dash_scorecard order by period, spot",
     "strokes_split": "select * from dashboard.dash_strokes_split order by period, sort_order",
+    # The bridge from par to my average, with a running total for each bar to start from
+    "waterfall": """
+        select category as step, sort_order, strokes_per_18 as strokes,
+            sum(strokes_per_18) over (order by sort_order) - strokes_per_18 as starts_at
+        from dashboard.dash_strokes_split where period = 'all'
+        union all
+        select 'My average', 4, sum(strokes_per_18), 0 from dashboard.dash_strokes_split where period = 'all'
+        order by sort_order""",
     "by_par": "select * from dashboard.dash_by_par order by par",
+    "par_results": """
+        select * from (select par, holes, avg_to_par, birdie_or_better_share, par_share, bogey_share, double_or_worse_share
+            from dashboard.dash_by_par)
+        unpivot (share for result in (birdie_or_better_share as 'Birdie or better', par_share as 'Par',
+            bogey_share as 'Bogey', double_or_worse_share as 'Double bogey or worse')) order by par, result""",
     "hole_grid": "select * from dashboard.dash_hole_grid order by course_name, hole_number",
     "courses": "select * from dashboard.dash_courses order by course_name, tee_name",
     "misses": "select * from dashboard.dash_misses order by shot, direction, landing",
+    "hole_map": "select * from dashboard.dash_hole_map order by shot, kind desc, item, path",
     "clubs": "select * from dashboard.dash_clubs order by role, sort_order",
     "green_by_distance": "select * from dashboard.dash_green_by_distance order by from_yards",
     "putting": "select * from dashboard.dash_putting order by sort_order",
+    "putt_results": """
+        select * from (select band, sort_order, holes, one_putt_share, two_putt_share, three_plus_share
+            from dashboard.dash_putting)
+        unpivot (share for result in (one_putt_share as 'One putt', two_putt_share as 'Two putts',
+            three_plus_share as 'Three or more')) order by sort_order, result""",
     "mistakes": "select * from dashboard.dash_mistakes order by per_18 desc, scenario",
     "handicap": """
-        select r.played_on, h.handicap_index, h.differential
+        select r.played_on, h.handicap_index, h.differential, row_number() over (order by r.played_on, r.round_id) as rounds_counted
         from ml.handicap_history h
         join dashboard.dash_rounds r using (round_id)
         order by r.played_on, r.round_id""",
     "practice": """
-        select scenario, strokes_saved, saved_low, saved_high
-        from ml.simulation_results order by strokes_saved desc""",
+        select scenario, strokes_saved, saved_low, saved_high, m.per_18,
+            (select baseline_value from ml.model_metrics
+             where model_name = 'round_simulator' and metric = 'average_to_par') as average_now
+        from ml.simulation_results join dashboard.dash_mistakes m using (scenario)
+        order by strokes_saved desc""",
     "green_model": """
         select distance_yds, club_code, green_probability, shots_observed
         from ml.green_hit_predictions order by distance_yds, club_code""",

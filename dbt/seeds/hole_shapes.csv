@@ -1,0 +1,761 @@
+shot,shape,path,x,y
+tee,4 rough,1,10.00,90.00
+tee,4 rough,2,12.32,92.10
+tee,4 rough,3,15.64,93.83
+tee,4 rough,4,19.60,95.21
+tee,4 rough,5,23.84,96.26
+tee,4 rough,6,28.00,97.00
+tee,4 rough,7,32.21,97.28
+tee,4 rough,8,36.70,97.08
+tee,4 rough,9,41.30,96.64
+tee,4 rough,10,45.79,96.20
+tee,4 rough,11,50.00,96.00
+tee,4 rough,12,53.95,96.18
+tee,4 rough,13,57.78,96.59
+tee,4 rough,14,61.42,97.01
+tee,4 rough,15,64.85,97.22
+tee,4 rough,16,68.00,97.00
+tee,4 rough,17,70.99,96.33
+tee,4 rough,18,73.86,95.34
+tee,4 rough,19,76.42,94.10
+tee,4 rough,20,78.53,92.63
+tee,4 rough,21,80.00,91.00
+tee,4 rough,22,80.46,89.14
+tee,4 rough,23,80.01,87.01
+tee,4 rough,24,79.23,84.71
+tee,4 rough,25,78.70,82.34
+tee,4 rough,26,79.00,80.00
+tee,4 rough,27,80.42,77.73
+tee,4 rough,28,82.59,75.46
+tee,4 rough,29,85.05,73.14
+tee,4 rough,30,87.34,70.67
+tee,4 rough,31,89.00,68.00
+tee,4 rough,32,89.99,65.02
+tee,4 rough,33,90.62,61.79
+tee,4 rough,34,90.94,58.45
+tee,4 rough,35,91.05,55.14
+tee,4 rough,36,91.00,52.00
+tee,4 rough,37,90.62,49.09
+tee,4 rough,38,89.87,46.30
+tee,4 rough,39,89.01,43.58
+tee,4 rough,40,88.30,40.83
+tee,4 rough,41,88.00,38.00
+tee,4 rough,42,88.38,35.06
+tee,4 rough,43,89.25,32.07
+tee,4 rough,44,90.23,29.05
+tee,4 rough,45,90.94,26.02
+tee,4 rough,46,91.00,23.00
+tee,4 rough,47,90.42,19.84
+tee,4 rough,48,89.45,16.52
+tee,4 rough,49,88.07,13.28
+tee,4 rough,50,86.26,10.36
+tee,4 rough,51,84.00,8.00
+tee,4 rough,52,81.07,6.26
+tee,4 rough,53,77.50,4.99
+tee,4 rough,54,73.58,4.09
+tee,4 rough,55,69.65,3.46
+tee,4 rough,56,66.00,3.00
+tee,4 rough,57,62.74,2.85
+tee,4 rough,58,59.65,3.06
+tee,4 rough,59,56.59,3.46
+tee,4 rough,60,53.42,3.83
+tee,4 rough,61,50.00,4.00
+tee,4 rough,62,46.21,3.82
+tee,4 rough,63,42.14,3.41
+tee,4 rough,64,37.98,2.99
+tee,4 rough,65,33.87,2.78
+tee,4 rough,66,30.00,3.00
+tee,4 rough,67,26.20,3.59
+tee,4 rough,68,22.36,4.42
+tee,4 rough,69,18.72,5.54
+tee,4 rough,70,15.52,7.05
+tee,4 rough,71,13.00,9.00
+tee,4 rough,72,11.26,11.58
+tee,4 rough,73,10.13,14.73
+tee,4 rough,74,9.47,18.19
+tee,4 rough,75,9.14,21.70
+tee,4 rough,76,9.00,25.00
+tee,4 rough,77,9.26,28.05
+tee,4 rough,78,10.03,31.02
+tee,4 rough,79,10.97,33.98
+tee,4 rough,80,11.74,36.95
+tee,4 rough,81,12.00,40.00
+tee,4 rough,82,11.54,43.10
+tee,4 rough,83,10.57,46.23
+tee,4 rough,84,9.43,49.41
+tee,4 rough,85,8.46,52.66
+tee,4 rough,86,8.00,56.00
+tee,4 rough,87,8.22,59.50
+tee,4 rough,88,8.89,63.15
+tee,4 rough,89,9.75,66.85
+tee,4 rough,90,10.54,70.50
+tee,4 rough,91,11.00,74.00
+tee,4 rough,92,10.75,77.47
+tee,4 rough,93,9.98,80.98
+tee,4 rough,94,9.22,84.34
+tee,4 rough,95,9.05,87.41
+tee,3 fairway,1,42.00,67.00
+tee,3 fairway,2,44.10,67.79
+tee,3 fairway,3,46.49,68.66
+tee,3 fairway,4,49.03,69.42
+tee,3 fairway,5,51.58,69.93
+tee,3 fairway,6,54.00,70.00
+tee,3 fairway,7,56.39,69.61
+tee,3 fairway,8,58.86,68.86
+tee,3 fairway,9,61.22,67.82
+tee,3 fairway,10,63.33,66.51
+tee,3 fairway,11,65.00,65.00
+tee,3 fairway,12,66.21,63.18
+tee,3 fairway,13,67.06,61.03
+tee,3 fairway,14,67.62,58.69
+tee,3 fairway,15,67.91,56.30
+tee,3 fairway,16,68.00,54.00
+tee,3 fairway,17,67.70,51.78
+tee,3 fairway,18,66.99,49.55
+tee,3 fairway,19,66.13,47.33
+tee,3 fairway,20,65.38,45.14
+tee,3 fairway,21,65.00,43.00
+tee,3 fairway,22,65.26,40.87
+tee,3 fairway,23,65.97,38.74
+tee,3 fairway,24,66.75,36.66
+tee,3 fairway,25,67.22,34.73
+tee,3 fairway,26,67.00,33.00
+tee,3 fairway,27,65.98,31.45
+tee,3 fairway,28,64.43,30.02
+tee,3 fairway,29,62.49,28.78
+tee,3 fairway,30,60.30,27.75
+tee,3 fairway,31,58.00,27.00
+tee,3 fairway,32,55.46,26.52
+tee,3 fairway,33,52.57,26.28
+tee,3 fairway,34,49.55,26.28
+tee,3 fairway,35,46.62,26.52
+tee,3 fairway,36,44.00,27.00
+tee,3 fairway,37,41.57,27.74
+tee,3 fairway,38,39.18,28.73
+tee,3 fairway,39,37.02,29.95
+tee,3 fairway,40,35.23,31.38
+tee,3 fairway,41,34.00,33.00
+tee,3 fairway,42,33.56,34.88
+tee,3 fairway,43,33.80,37.04
+tee,3 fairway,44,34.36,39.36
+tee,3 fairway,45,34.88,41.72
+tee,3 fairway,46,35.00,44.00
+tee,3 fairway,47,34.56,46.25
+tee,3 fairway,48,33.80,48.54
+tee,3 fairway,49,32.96,50.82
+tee,3 fairway,50,32.28,52.99
+tee,3 fairway,51,32.00,55.00
+tee,3 fairway,52,32.15,56.86
+tee,3 fairway,53,32.58,58.61
+tee,3 fairway,54,33.22,60.23
+tee,3 fairway,55,34.05,61.70
+tee,3 fairway,56,35.00,63.00
+tee,3 fairway,57,36.06,64.07
+tee,3 fairway,58,37.27,64.94
+tee,3 fairway,59,38.65,65.66
+tee,3 fairway,60,40.22,66.33
+tee,2 turf 1,1,41.00,91.00
+tee,2 turf 1,2,42.22,91.89
+tee,2 turf 1,3,43.95,92.70
+tee,2 turf 1,4,45.97,93.38
+tee,2 turf 1,5,48.06,93.83
+tee,2 turf 1,6,50.00,94.00
+tee,2 turf 1,7,51.93,93.82
+tee,2 turf 1,8,53.98,93.33
+tee,2 turf 1,9,55.98,92.63
+tee,2 turf 1,10,57.71,91.82
+tee,2 turf 1,11,59.00,91.00
+tee,2 turf 1,12,59.87,90.10
+tee,2 turf 1,13,60.46,89.05
+tee,2 turf 1,14,60.70,87.95
+tee,2 turf 1,15,60.57,86.90
+tee,2 turf 1,16,60.00,86.00
+tee,2 turf 1,17,58.86,85.19
+tee,2 turf 1,18,57.17,84.42
+tee,2 turf 1,19,55.15,83.74
+tee,2 turf 1,20,53.02,83.25
+tee,2 turf 1,21,51.00,83.00
+tee,2 turf 1,22,48.90,83.02
+tee,2 turf 1,23,46.59,83.25
+tee,2 turf 1,24,44.33,83.67
+tee,2 turf 1,25,42.38,84.26
+tee,2 turf 1,26,41.00,85.00
+tee,2 turf 1,27,40.22,85.99
+tee,2 turf 1,28,39.85,87.26
+tee,2 turf 1,29,39.87,88.62
+tee,2 turf 1,30,40.26,89.93
+tee,2 turf 2,1,45.00,9.00
+tee,2 turf 2,2,45.71,9.21
+tee,2 turf 2,3,46.68,9.36
+tee,2 turf 2,4,47.78,9.44
+tee,2 turf 2,5,48.93,9.49
+tee,2 turf 2,6,50.00,9.50
+tee,2 turf 2,7,51.07,9.49
+tee,2 turf 2,8,52.22,9.44
+tee,2 turf 2,9,53.32,9.36
+tee,2 turf 2,10,54.29,9.21
+tee,2 turf 2,11,55.00,9.00
+tee,2 turf 2,12,55.48,8.67
+tee,2 turf 2,13,55.81,8.24
+tee,2 turf 2,14,55.95,7.76
+tee,2 turf 2,15,55.86,7.33
+tee,2 turf 2,16,55.50,7.00
+tee,2 turf 2,17,54.78,6.79
+tee,2 turf 2,18,53.73,6.64
+tee,2 turf 2,19,52.49,6.56
+tee,2 turf 2,20,51.20,6.51
+tee,2 turf 2,21,50.00,6.50
+tee,2 turf 2,22,48.80,6.51
+tee,2 turf 2,23,47.51,6.56
+tee,2 turf 2,24,46.27,6.64
+tee,2 turf 2,25,45.22,6.79
+tee,2 turf 2,26,44.50,7.00
+tee,2 turf 2,27,44.14,7.33
+tee,2 turf 2,28,44.05,7.76
+tee,2 turf 2,29,44.19,8.24
+tee,2 turf 2,30,44.52,8.67
+tee,1 sand left,1,23.19,71.57
+tee,1 sand left,2,24.31,71.73
+tee,1 sand left,3,25.49,71.58
+tee,1 sand left,4,26.68,71.20
+tee,1 sand left,5,27.77,70.66
+tee,1 sand left,6,28.70,70.05
+tee,1 sand left,7,29.46,69.33
+tee,1 sand left,8,30.10,68.45
+tee,1 sand left,9,30.64,67.46
+tee,1 sand left,10,31.06,66.41
+tee,1 sand left,11,31.39,65.37
+tee,1 sand left,12,31.66,64.29
+tee,1 sand left,13,31.86,63.14
+tee,1 sand left,14,31.93,61.97
+tee,1 sand left,15,31.85,60.85
+tee,1 sand left,16,31.56,59.86
+tee,1 sand left,17,31.02,58.93
+tee,1 sand left,18,30.25,58.03
+tee,1 sand left,19,29.33,57.22
+tee,1 sand left,20,28.32,56.59
+tee,1 sand left,21,27.30,56.22
+tee,1 sand left,22,26.14,56.12
+tee,1 sand left,23,24.80,56.26
+tee,1 sand left,24,23.45,56.58
+tee,1 sand left,25,22.27,57.04
+tee,1 sand left,26,21.43,57.62
+tee,1 sand left,27,21.06,58.36
+tee,1 sand left,28,21.05,59.30
+tee,1 sand left,29,21.19,60.34
+tee,1 sand left,30,21.30,61.39
+tee,1 sand left,31,21.16,62.36
+tee,1 sand left,32,20.62,63.23
+tee,1 sand left,33,19.81,64.05
+tee,1 sand left,34,18.97,64.87
+tee,1 sand left,35,18.37,65.71
+tee,1 sand left,36,18.24,66.59
+tee,1 sand left,37,18.72,67.64
+tee,1 sand left,38,19.63,68.84
+tee,1 sand left,39,20.80,70.01
+tee,1 sand left,40,22.04,70.98
+tee,1 sand right,1,70.78,27.87
+tee,1 sand right,2,69.93,28.54
+tee,1 sand right,3,69.29,29.47
+tee,1 sand right,4,68.86,30.54
+tee,1 sand right,5,68.60,31.65
+tee,1 sand right,6,68.52,32.69
+tee,1 sand right,7,68.64,33.68
+tee,1 sand right,8,68.97,34.70
+tee,1 sand right,9,69.46,35.70
+tee,1 sand right,10,70.07,36.67
+tee,1 sand right,11,70.73,37.57
+tee,1 sand right,12,71.47,38.45
+tee,1 sand right,13,72.32,39.33
+tee,1 sand right,14,73.25,40.13
+tee,1 sand right,15,74.25,40.79
+tee,1 sand right,16,75.27,41.23
+tee,1 sand right,17,76.41,41.45
+tee,1 sand right,18,77.66,41.50
+tee,1 sand right,19,78.93,41.37
+tee,1 sand right,20,80.10,41.08
+tee,1 sand right,21,81.08,40.60
+tee,1 sand right,22,81.91,39.85
+tee,1 sand right,23,82.66,38.84
+tee,1 sand right,24,83.25,37.69
+tee,1 sand right,25,83.62,36.57
+tee,1 sand right,26,83.67,35.61
+tee,1 sand right,27,83.29,34.88
+tee,1 sand right,28,82.50,34.27
+tee,1 sand right,29,81.53,33.70
+tee,1 sand right,30,80.58,33.10
+tee,1 sand right,31,79.85,32.38
+tee,1 sand right,32,79.47,31.45
+tee,1 sand right,33,79.29,30.35
+tee,1 sand right,34,79.14,29.24
+tee,1 sand right,35,78.83,28.28
+tee,1 sand right,36,78.16,27.63
+tee,1 sand right,37,76.97,27.28
+tee,1 sand right,38,75.37,27.15
+tee,1 sand right,39,73.64,27.21
+tee,1 sand right,40,72.02,27.45
+tee,1 sand short,1,22.14,21.00
+tee,1 sand short,2,22.63,21.92
+tee,1 sand short,3,23.45,22.72
+tee,1 sand short,4,24.47,23.38
+tee,1 sand short,5,25.59,23.89
+tee,1 sand short,6,26.67,24.23
+tee,1 sand short,7,27.75,24.38
+tee,1 sand short,8,28.92,24.35
+tee,1 sand short,9,30.12,24.18
+tee,1 sand short,10,31.30,23.90
+tee,1 sand short,11,32.43,23.55
+tee,1 sand short,12,33.56,23.13
+tee,1 sand short,13,34.71,22.61
+tee,1 sand short,14,35.81,22.00
+tee,1 sand short,15,36.76,21.30
+tee,1 sand short,16,37.50,20.51
+tee,1 sand short,17,38.02,19.57
+tee,1 sand short,18,38.40,18.48
+tee,1 sand short,19,38.59,17.34
+tee,1 sand short,20,38.58,16.23
+tee,1 sand short,21,38.33,15.25
+tee,1 sand short,22,37.75,14.33
+tee,1 sand short,23,36.86,13.41
+tee,1 sand short,24,35.80,12.59
+tee,1 sand short,25,34.70,11.98
+tee,1 sand short,26,33.70,11.68
+tee,1 sand short,27,32.82,11.83
+tee,1 sand short,28,31.97,12.36
+tee,1 sand short,29,31.11,13.06
+tee,1 sand short,30,30.23,13.75
+tee,1 sand short,31,29.28,14.20
+tee,1 sand short,32,28.19,14.30
+tee,1 sand short,33,26.97,14.16
+tee,1 sand short,34,25.76,14.01
+tee,1 sand short,35,24.66,14.04
+tee,1 sand short,36,23.79,14.46
+tee,1 sand short,37,23.11,15.41
+tee,1 sand short,38,22.56,16.78
+tee,1 sand short,39,22.17,18.32
+tee,1 sand short,40,22.01,19.80
+tee,1 sand long,1,76.33,80.64
+tee,1 sand long,2,76.51,79.63
+tee,1 sand long,3,76.34,78.55
+tee,1 sand long,4,75.92,77.48
+tee,1 sand long,5,75.33,76.48
+tee,1 sand long,6,74.66,75.63
+tee,1 sand long,7,73.87,74.94
+tee,1 sand long,8,72.89,74.36
+tee,1 sand long,9,71.80,73.88
+tee,1 sand long,10,70.65,73.49
+tee,1 sand long,11,69.51,73.19
+tee,1 sand long,12,68.32,72.95
+tee,1 sand long,13,67.05,72.77
+tee,1 sand long,14,65.77,72.70
+tee,1 sand long,15,64.54,72.77
+tee,1 sand long,16,63.44,73.04
+tee,1 sand long,17,62.42,73.53
+tee,1 sand long,18,61.43,74.23
+tee,1 sand long,19,60.54,75.06
+tee,1 sand long,20,59.85,75.98
+tee,1 sand long,21,59.44,76.91
+tee,1 sand long,22,59.34,77.97
+tee,1 sand long,23,59.48,79.18
+tee,1 sand long,24,59.83,80.41
+tee,1 sand long,25,60.35,81.48
+tee,1 sand long,26,60.98,82.25
+tee,1 sand long,27,61.80,82.58
+tee,1 sand long,28,62.83,82.59
+tee,1 sand long,29,63.97,82.46
+tee,1 sand long,30,65.13,82.37
+tee,1 sand long,31,66.20,82.49
+tee,1 sand long,32,67.15,82.98
+tee,1 sand long,33,68.06,83.72
+tee,1 sand long,34,68.96,84.48
+tee,1 sand long,35,69.88,85.03
+tee,1 sand long,36,70.85,85.14
+tee,1 sand long,37,72.01,84.71
+tee,1 sand long,38,73.33,83.88
+tee,1 sand long,39,74.61,82.82
+tee,1 sand long,40,75.68,81.69
+green,4 rough,1,12.00,92.00
+green,4 rough,2,14.48,93.82
+green,4 rough,3,17.88,95.13
+green,4 rough,4,21.84,96.03
+green,4 rough,5,26.00,96.62
+green,4 rough,6,30.00,97.00
+green,4 rough,7,33.90,96.98
+green,4 rough,8,37.95,96.51
+green,4 rough,9,42.05,95.85
+green,4 rough,10,46.10,95.26
+green,4 rough,11,50.00,95.00
+green,4 rough,12,53.82,95.27
+green,4 rough,13,57.63,95.90
+green,4 rough,14,61.33,96.58
+green,4 rough,15,64.82,97.05
+green,4 rough,16,68.00,97.00
+green,4 rough,17,70.98,96.39
+green,4 rough,18,73.81,95.42
+green,4 rough,19,76.35,94.14
+green,4 rough,20,78.46,92.65
+green,4 rough,21,80.00,91.00
+green,4 rough,22,80.61,89.14
+green,4 rough,23,80.38,87.01
+green,4 rough,24,79.86,84.71
+green,4 rough,25,79.55,82.34
+green,4 rough,26,80.00,80.00
+green,4 rough,27,81.49,77.76
+green,4 rough,28,83.66,75.56
+green,4 rough,29,86.10,73.28
+green,4 rough,30,88.35,70.80
+green,4 rough,31,90.00,68.00
+green,4 rough,32,90.99,64.75
+green,4 rough,33,91.62,61.14
+green,4 rough,34,91.94,57.34
+green,4 rough,35,92.05,53.57
+green,4 rough,36,92.00,50.00
+green,4 rough,37,91.64,46.64
+green,4 rough,38,90.92,43.36
+green,4 rough,39,90.08,40.16
+green,4 rough,40,89.36,37.04
+green,4 rough,41,89.00,34.00
+green,4 rough,42,89.24,31.06
+green,4 rough,43,89.92,28.21
+green,4 rough,44,90.68,25.43
+green,4 rough,45,91.16,22.70
+green,4 rough,46,91.00,20.00
+green,4 rough,47,90.22,17.19
+green,4 rough,48,89.05,14.30
+green,4 rough,49,87.47,11.50
+green,4 rough,50,85.46,9.01
+green,4 rough,51,83.00,7.00
+green,4 rough,52,79.82,5.53
+green,4 rough,53,75.95,4.46
+green,4 rough,54,71.77,3.74
+green,4 rough,55,67.66,3.27
+green,4 rough,56,64.00,3.00
+green,4 rough,57,60.94,3.08
+green,4 rough,58,58.23,3.56
+green,4 rough,59,55.65,4.20
+green,4 rough,60,52.98,4.76
+green,4 rough,61,50.00,5.00
+green,4 rough,62,46.66,4.74
+green,4 rough,63,43.09,4.15
+green,4 rough,64,39.39,3.49
+green,4 rough,65,35.66,3.02
+green,4 rough,66,32.00,3.00
+green,4 rough,67,28.21,3.38
+green,4 rough,68,24.22,3.97
+green,4 rough,69,20.34,4.87
+green,4 rough,70,16.83,6.18
+green,4 rough,71,14.00,8.00
+green,4 rough,72,11.89,10.46
+green,4 rough,73,10.30,13.51
+green,4 rough,74,9.18,16.93
+green,4 rough,75,8.43,20.50
+green,4 rough,76,8.00,24.00
+green,4 rough,77,8.12,27.47
+green,4 rough,78,8.84,31.06
+green,4 rough,79,9.80,34.70
+green,4 rough,80,10.64,38.37
+green,4 rough,81,11.00,42.00
+green,4 rough,82,10.69,45.63
+green,4 rough,83,9.94,49.30
+green,4 rough,84,9.06,52.94
+green,4 rough,85,8.31,56.53
+green,4 rough,86,8.00,60.00
+green,4 rough,87,8.25,63.33
+green,4 rough,88,8.86,66.54
+green,4 rough,89,9.66,69.70
+green,4 rough,90,10.43,72.83
+green,4 rough,91,11.00,76.00
+green,4 rough,92,11.06,79.38
+green,4 rough,93,10.73,82.93
+green,4 rough,94,10.47,86.39
+green,4 rough,95,10.74,89.50
+green,3 fairway,1,50.00,76.00
+green,3 fairway,2,53.20,75.91
+green,3 fairway,3,56.64,75.62
+green,3 fairway,4,60.08,75.06
+green,3 fairway,5,63.28,74.21
+green,3 fairway,6,66.00,73.00
+green,3 fairway,7,68.24,71.34
+green,3 fairway,8,70.16,69.27
+green,3 fairway,9,71.76,66.93
+green,3 fairway,10,73.04,64.46
+green,3 fairway,11,74.00,62.00
+green,3 fairway,12,74.61,59.50
+green,3 fairway,13,74.86,56.85
+green,3 fairway,14,74.82,54.15
+green,3 fairway,15,74.51,51.50
+green,3 fairway,16,74.00,49.00
+green,3 fairway,17,73.20,46.62
+green,3 fairway,18,72.08,44.31
+green,3 fairway,19,70.76,42.09
+green,3 fairway,20,69.36,39.98
+green,3 fairway,21,68.00,38.00
+green,3 fairway,22,66.57,36.30
+green,3 fairway,23,64.98,34.87
+green,3 fairway,24,63.42,33.49
+green,3 fairway,25,62.03,31.94
+green,3 fairway,26,61.00,30.00
+green,3 fairway,27,60.35,27.58
+green,3 fairway,28,59.98,24.83
+green,3 fairway,29,59.82,21.89
+green,3 fairway,30,59.85,18.90
+green,3 fairway,31,60.00,16.00
+green,3 fairway,32,60.60,12.99
+green,3 fairway,33,61.68,9.78
+green,3 fairway,34,62.76,6.66
+green,3 fairway,35,63.36,3.97
+green,3 fairway,36,63.00,2.00
+green,3 fairway,37,61.42,0.94
+green,3 fairway,38,58.95,0.57
+green,3 fairway,39,55.97,0.63
+green,3 fairway,40,52.86,0.86
+green,3 fairway,41,50.00,1.00
+green,3 fairway,42,47.14,0.86
+green,3 fairway,43,44.03,0.63
+green,3 fairway,44,41.05,0.57
+green,3 fairway,45,38.58,0.94
+green,3 fairway,46,37.00,2.00
+green,3 fairway,47,36.64,3.97
+green,3 fairway,48,37.24,6.66
+green,3 fairway,49,38.32,9.78
+green,3 fairway,50,39.40,12.99
+green,3 fairway,51,40.00,16.00
+green,3 fairway,52,40.15,18.91
+green,3 fairway,53,40.18,21.94
+green,3 fairway,54,40.02,24.90
+green,3 fairway,55,39.65,27.65
+green,3 fairway,56,39.00,30.00
+green,3 fairway,57,37.97,31.78
+green,3 fairway,58,36.58,33.11
+green,3 fairway,59,35.02,34.25
+green,3 fairway,60,33.43,35.46
+green,3 fairway,61,32.00,37.00
+green,3 fairway,62,30.62,38.86
+green,3 fairway,63,29.19,40.87
+green,3 fairway,64,27.85,43.05
+green,3 fairway,65,26.74,45.42
+green,3 fairway,66,26.00,48.00
+green,3 fairway,67,25.62,50.99
+green,3 fairway,68,25.51,54.38
+green,3 fairway,69,25.69,57.86
+green,3 fairway,70,26.18,61.17
+green,3 fairway,71,27.00,64.00
+green,3 fairway,72,28.21,66.34
+green,3 fairway,73,29.78,68.39
+green,3 fairway,74,31.66,70.17
+green,3 fairway,75,33.75,71.70
+green,3 fairway,76,36.00,73.00
+green,3 fairway,77,38.45,74.08
+green,3 fairway,78,41.14,74.92
+green,3 fairway,79,44.02,75.52
+green,3 fairway,80,46.99,75.88
+green,2 turf 1,1,49.00,73.00
+green,2 turf 1,2,51.70,72.90
+green,2 turf 1,3,54.67,72.57
+green,2 turf 1,4,57.69,71.99
+green,2 turf 1,5,60.54,71.14
+green,2 turf 1,6,63.00,70.00
+green,2 turf 1,7,65.13,68.46
+green,2 turf 1,8,67.06,66.55
+green,2 turf 1,9,68.74,64.41
+green,2 turf 1,10,70.07,62.18
+green,2 turf 1,11,71.00,60.00
+green,2 turf 1,12,71.49,57.83
+green,2 turf 1,13,71.58,55.58
+green,2 turf 1,14,71.34,53.30
+green,2 turf 1,15,70.79,51.09
+green,2 turf 1,16,70.00,49.00
+green,2 turf 1,17,68.91,46.98
+green,2 turf 1,18,67.50,44.97
+green,2 turf 1,19,65.82,43.07
+green,2 turf 1,20,63.97,41.38
+green,2 turf 1,21,62.00,40.00
+green,2 turf 1,22,59.86,38.92
+green,2 turf 1,23,57.49,38.08
+green,2 turf 1,24,54.99,37.48
+green,2 turf 1,25,52.46,37.12
+green,2 turf 1,26,50.00,37.00
+green,2 turf 1,27,47.54,37.12
+green,2 turf 1,28,45.01,37.48
+green,2 turf 1,29,42.51,38.08
+green,2 turf 1,30,40.14,38.92
+green,2 turf 1,31,38.00,40.00
+green,2 turf 1,32,36.00,41.35
+green,2 turf 1,33,34.08,42.98
+green,2 turf 1,34,32.36,44.82
+green,2 turf 1,35,30.96,46.85
+green,2 turf 1,36,30.00,49.00
+green,2 turf 1,37,29.53,51.42
+green,2 turf 1,38,29.46,54.15
+green,2 turf 1,39,29.74,56.97
+green,2 turf 1,40,30.27,59.66
+green,2 turf 1,41,31.00,62.00
+green,2 turf 1,42,31.95,64.00
+green,2 turf 1,43,33.18,65.80
+green,2 turf 1,44,34.62,67.40
+green,2 turf 1,45,36.25,68.80
+green,2 turf 1,46,38.00,70.00
+green,2 turf 1,47,39.90,71.02
+green,2 turf 1,48,41.97,71.85
+green,2 turf 1,49,44.19,72.47
+green,2 turf 1,50,46.54,72.86
+green,1 sand left,1,15.69,64.79
+green,1 sand left,2,14.98,65.59
+green,1 sand left,3,14.53,66.60
+green,1 sand left,4,14.30,67.72
+green,1 sand left,5,14.27,68.85
+green,1 sand left,6,14.38,69.89
+green,1 sand left,7,14.69,70.85
+green,1 sand left,8,15.21,71.79
+green,1 sand left,9,15.89,72.71
+green,1 sand left,10,16.67,73.57
+green,1 sand left,11,17.49,74.35
+green,1 sand left,12,18.39,75.10
+green,1 sand left,13,19.39,75.83
+green,1 sand left,14,20.47,76.47
+green,1 sand left,15,21.57,76.97
+green,1 sand left,16,22.67,77.24
+green,1 sand left,17,23.82,77.27
+green,1 sand left,18,25.07,77.12
+green,1 sand left,19,26.29,76.80
+green,1 sand left,20,27.39,76.32
+green,1 sand left,21,28.26,75.70
+green,1 sand left,22,28.93,74.83
+green,1 sand left,23,29.48,73.71
+green,1 sand left,24,29.85,72.49
+green,1 sand left,25,29.99,71.33
+green,1 sand left,26,29.87,70.38
+green,1 sand left,27,29.34,69.72
+green,1 sand left,28,28.46,69.24
+green,1 sand left,29,27.39,68.83
+green,1 sand left,30,26.34,68.39
+green,1 sand left,31,25.48,67.80
+green,1 sand left,32,24.93,66.94
+green,1 sand left,33,24.55,65.89
+green,1 sand left,34,24.19,64.82
+green,1 sand left,35,23.69,63.92
+green,1 sand left,36,22.91,63.38
+green,1 sand left,37,21.67,63.23
+green,1 sand left,38,20.07,63.35
+green,1 sand left,39,18.37,63.68
+green,1 sand left,40,16.83,64.18
+green,1 sand right,1,78.67,45.74
+green,1 sand right,2,79.79,45.73
+green,1 sand right,3,80.93,45.39
+green,1 sand right,4,82.03,44.83
+green,1 sand right,5,83.00,44.12
+green,1 sand right,6,83.80,43.38
+green,1 sand right,7,84.41,42.55
+green,1 sand right,8,84.88,41.58
+green,1 sand right,9,85.21,40.51
+green,1 sand right,10,85.43,39.42
+green,1 sand right,11,85.56,38.34
+green,1 sand right,12,85.62,37.24
+green,1 sand right,13,85.59,36.07
+green,1 sand right,14,85.44,34.91
+green,1 sand right,15,85.15,33.82
+green,1 sand right,16,84.67,32.89
+green,1 sand right,17,83.96,32.06
+green,1 sand right,18,83.03,31.29
+green,1 sand right,19,81.97,30.64
+green,1 sand right,20,80.86,30.18
+green,1 sand right,21,79.78,29.97
+green,1 sand right,22,78.62,30.06
+green,1 sand right,23,77.32,30.41
+green,1 sand right,24,76.05,30.93
+green,1 sand right,25,74.98,31.58
+green,1 sand right,26,74.26,32.28
+green,1 sand right,27,74.04,33.07
+green,1 sand right,28,74.21,33.99
+green,1 sand right,29,74.55,35.00
+green,1 sand right,30,74.85,36.01
+green,1 sand right,31,74.91,36.99
+green,1 sand right,32,74.54,37.93
+green,1 sand right,33,73.90,38.87
+green,1 sand right,34,73.23,39.81
+green,1 sand right,35,72.79,40.73
+green,1 sand right,36,72.84,41.62
+green,1 sand right,37,73.51,42.58
+green,1 sand right,38,74.64,43.62
+green,1 sand right,39,76.01,44.58
+green,1 sand right,40,77.42,45.34
+green,1 sand short,1,23.74,32.26
+green,1 sand short,2,24.55,32.97
+green,1 sand short,3,25.62,33.47
+green,1 sand short,4,26.83,33.77
+green,1 sand short,5,28.07,33.90
+green,1 sand short,6,29.21,33.89
+green,1 sand short,7,30.29,33.70
+green,1 sand short,8,31.37,33.31
+green,1 sand short,9,32.44,32.77
+green,1 sand short,10,33.44,32.14
+green,1 sand short,11,34.37,31.46
+green,1 sand short,12,35.27,30.71
+green,1 sand short,13,36.16,29.87
+green,1 sand short,14,36.96,28.95
+green,1 sand short,15,37.60,28.00
+green,1 sand short,16,37.99,27.03
+green,1 sand short,17,38.13,25.98
+green,1 sand short,18,38.07,24.84
+green,1 sand short,19,37.82,23.71
+green,1 sand short,20,37.40,22.67
+green,1 sand short,21,36.79,21.82
+green,1 sand short,22,35.90,21.14
+green,1 sand short,23,34.72,20.55
+green,1 sand short,24,33.41,20.11
+green,1 sand short,25,32.15,19.88
+green,1 sand short,26,31.10,19.91
+green,1 sand short,27,30.33,20.33
+green,1 sand short,28,29.73,21.09
+green,1 sand short,29,29.19,22.02
+green,1 sand short,30,28.61,22.93
+green,1 sand short,31,27.89,23.66
+green,1 sand short,32,26.90,24.08
+green,1 sand short,33,25.71,24.34
+green,1 sand short,34,24.51,24.57
+green,1 sand short,35,23.49,24.94
+green,1 sand short,36,22.83,25.60
+green,1 sand short,37,22.56,26.71
+green,1 sand short,38,22.55,28.17
+green,1 sand short,39,22.76,29.73
+green,1 sand short,40,23.17,31.18
+green,1 sand long,1,74.52,81.30
+green,1 sand long,2,74.50,80.28
+green,1 sand long,3,74.13,79.24
+green,1 sand long,4,73.51,78.25
+green,1 sand long,5,72.74,77.36
+green,1 sand long,6,71.91,76.63
+green,1 sand long,7,71.00,76.08
+green,1 sand long,8,69.93,75.66
+green,1 sand long,9,68.77,75.35
+green,1 sand long,10,67.56,75.15
+green,1 sand long,11,66.38,75.04
+green,1 sand long,12,65.16,74.99
+green,1 sand long,13,63.87,75.01
+green,1 sand long,14,62.60,75.14
+green,1 sand long,15,61.40,75.41
+green,1 sand long,16,60.37,75.85
+green,1 sand long,17,59.46,76.49
+green,1 sand long,18,58.62,77.34
+green,1 sand long,19,57.91,78.30
+green,1 sand long,20,57.40,79.31
+green,1 sand long,21,57.17,80.29
+green,1 sand long,22,57.27,81.35
+green,1 sand long,23,57.65,82.53
+green,1 sand long,24,58.23,83.68
+green,1 sand long,25,58.94,84.65
+green,1 sand long,26,59.71,85.31
+green,1 sand long,27,60.58,85.51
+green,1 sand long,28,61.59,85.36
+green,1 sand long,29,62.70,85.05
+green,1 sand long,30,63.82,84.77
+green,1 sand long,31,64.89,84.72
+green,1 sand long,32,65.92,85.05
+green,1 sand long,33,66.96,85.64
+green,1 sand long,34,67.99,86.25
+green,1 sand long,35,69.00,86.64
+green,1 sand long,36,69.98,86.60
+green,1 sand long,37,71.04,85.99
+green,1 sand long,38,72.18,84.97
+green,1 sand long,39,73.24,83.72
+green,1 sand long,40,74.08,82.44

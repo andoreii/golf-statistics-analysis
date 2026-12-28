@@ -77,3 +77,14 @@ models:
                 values: [fewer three-putts, fewer penalties, more greens hit, more fairways hit, more up-and-downs]
       - {name: per_18, data_tests: [not_null]}
       - {name: holes, description: "All holes counted, not only those with the mistake."}
+  - name: dash_scorecard
+    description: An average round in the first and last 12 months, as 18 whole holes from best to worst.
+    data_tests:
+      - unique: {arguments: {column_name: "period || '/' || spot"}}
+    columns:
+      - {name: spot, data_tests: [accepted_values: {arguments: {values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], quote: false}}]}
+  - name: dash_hole_map
+    description: Points for the two hole drawings, with x and y from 0 to 100. A side shows at most as many dots as hole_slots has places.
+    columns:
+      - {name: kind, data_tests: [accepted_values: {arguments: {values: [ground, dot, label]}}]}
+      - {name: share, description: "Share of that kind of shot that went this way. Empty for the ground."}

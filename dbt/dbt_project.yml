@@ -16,3 +16,7 @@ models:
     dashboard:
       +schema: dashboard
       +materialized: table
+
+seeds:
+  golf:
+    +schema: dashboard
