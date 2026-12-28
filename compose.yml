@@ -34,6 +34,7 @@ services:
     volumes:
       # shortcut: run history lives in the container, add a volume if it needs to survive a rebuild
       - .:/project:ro
+      - ./mlruns:/project/mlruns # model history, shared with runs outside Docker
       - ./airflow/dags:/opt/airflow/dags:ro
       - ${GOOGLE_APPLICATION_CREDENTIALS:-/dev/null}:/run/bigquery-key.json:ro
     depends_on:

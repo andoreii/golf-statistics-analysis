@@ -274,14 +274,15 @@ hcp_index|int64||1 is the hardest hole
 yardage|int64||
 yardage_band|string||Groups similar lengths for charts`),
 simulation_results:T('refr','ML dataset. One row per what-if scenario.',`scenario|string|P|Such as fewer three-putts
-strokes_saved|float64||Average per round
+strokes_saved|float64||Average per 18 holes
 saved_low|float64||Low end of the range
 saved_high|float64||High end of the range`),
 model_metrics:T('refr','ML dataset. One row per model, run and measure.',`model_name|string|P|
 run_id|string|P|The MLflow run
 metric|string|P|Such as log loss or mean absolute error
 value|float64||
-baseline_value|float64||Score of the simple baseline`),
+baseline_value|float64||Score of the simple baseline. For the simulator, the real value
+is_used|bool||Whether this model's results are the ones used`),
 fct_hole:T('play','One row per hole played.',`round_id|string|P>fct_round|
 date_key|date|>dim_date|
 tee_id|int64|>dim_tee|Also links to dim_hole, with hole_number
@@ -317,7 +318,7 @@ dim_club:T('course','One row per club.',`club_code|string|P|
 name|string||
 club_type|string||
 sort_order|int64||Longest to shortest`),
-green_hit_predictions:T('refr','ML dataset. One row per distance and club.',`distance_yds|int64|P|
+green_hit_predictions:T('refr','ML dataset. One row per distance and club.',`distance_yds|int64|P|In 10-yard steps
 club_code|string|P>dim_club|
 green_probability|float64||Chance of hitting the green
 shots_observed|int64||How many real shots back it up`)};
@@ -327,7 +328,7 @@ const V={source:{t:src,sel:'hole_score',cols:[['course','course_hole'],['tee','t
  intro:'The Postgres database that holds every round: 8 tables, 46 columns and 9 foreign keys. Select a table to trace its links and see its rules.'},
 warehouse:{t:wh,sel:'fct_hole',cols:[['fct_round','handicap_history'],['dim_date','dim_tee','dim_hole','simulation_results','model_metrics'],['fct_hole','hole_score_predictions'],['dim_shot_result','dim_club','green_hit_predictions']],
  e:[['fct_round','date_key','dim_date',36],['fct_round','tee_id','dim_tee',52],['handicap_history','round_id','fct_round','v',1],['fct_hole','round_id','fct_round','over'],['fct_hole','date_key','dim_date',30],['fct_hole','tee_id','dim_tee',42],['fct_hole','hole_number','dim_hole',54],['fct_hole','tee_result','dim_shot_result',62],['fct_hole','approach_result','dim_shot_result',49],['fct_hole','tee_club','dim_club',36],['fct_hole','approach_club','dim_club',23],['hole_score_predictions','round_id','fct_hole','v'],['green_hit_predictions','club_code','dim_club','v']],
- intro:'The BigQuery star schema that feeds the dashboard and models. The marts tables are built. The ml tables are still planned, so their columns may change.'}};
+ intro:'The BigQuery star schema that feeds the dashboard and models. The marts tables are built by dbt and the ml tables by Python.'}};
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const W=294,G=86,R=25,H=56,GAP=66,M=26;let view='source',sel,trace=null,keys=false,zoom=1,size=[1,1];
 const one='<path d="M8-6V6M13-6V6"/>',zone='<path d="M8-6V6"/><circle cx="17" r="4.5"/>',many='<path d="M0-7 12 0 0 7"/><circle cx="17" r="4.5"/>',solo='<path d="M8-6V6"/><circle cx="17" r="4.5"/>';

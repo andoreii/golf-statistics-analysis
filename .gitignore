@@ -9,3 +9,5 @@ dbt/target/
 dbt/logs/
 dbt/.user.yml
 logs/
+mlruns/*
+!mlruns/.gitkeep

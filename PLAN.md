@@ -185,14 +185,16 @@ One notebook explores the data and states the findings in plain language, with u
 |---|---|---|
 | Green-hit model | Logistic regression against gradient boosting | Log loss and calibration, against my overall green-hit rate |
 | Hole-score model | Linear model against gradient boosting | Mean absolute error, against my average score by par |
-| Round simulator | Resamples my real holes 10,000 times per scenario | Whether simulated rounds match my real score spread |
+| Round simulator | Fixes one in four of each kind of mistake, and resamples my real rounds 10,000 times to get a range | Whether 10,000 simulated rounds match my real average and score spread |
 | Handicap Index | World Handicap System rules, in Python | Worked examples, and my official index if I have one |
 
 Rules that keep results honest:
 
 - Models train on earlier rounds and are tested on later ones. A round is never split between the two.
 - The hole-score model uses only what is known before the hole is played.
-- If a model doesn't beat its simple baseline, the project says so and uses the baseline.
+- Models are chosen by cross-validation on the earlier rounds. The later rounds are only used to check the choice.
+- If a model doesn't beat its simple baseline, the project says so and uses the baseline. `ml.model_metrics` marks which one was used.
+- The simulator compares bad holes with my own better ones. That suggests where strokes are, not what practice would achieve, and its scenarios overlap.
 - I choose clubs for a reason, so the green-hit model shows patterns, not proof that switching clubs would help.
 
 The handicap is unofficial. It leaves out the daily playing-conditions adjustment, the exceptional-score reduction and the caps on upward movement. It is done in Python because each round's score cap depends on the index before it, which is awkward in SQL.
@@ -216,8 +218,9 @@ data/courses/      courses.csv, holes.csv, tees.csv
 data/clubs.csv     every club, longest to shortest
 data/sample/       made-up rounds for tests and demos
 db/schema.sql      the Postgres schema
-pipeline/          load, extract, reconcile, export, handicap
+pipeline/          load, extract, reconcile, handicap, export
 ml/                green_hit, hole_score, simulate
+mlruns/            MLflow history (not in Git)
 dbt/               staging, marts, tests
 airflow/           one DAG and its Docker image
 compose.yml        local Postgres and Airflow
@@ -236,7 +239,7 @@ Real CSVs come later, so phases 1–5 are built and tested on clearly labelled m
 | 1. Source database (built) | Schema, course files, sample rounds, loader | Loading the same file twice changes nothing |
 | 2. Warehouse (built) | Extract, dbt models, dbt tests | Totals in BigQuery match Postgres |
 | 3. Automation (built) | Airflow DAG, CI, weekly refresh | The full pipeline runs from one trigger |
-| 4. Statistics and ML | Handicap, two models, simulator, MLflow | Each is compared with its baseline |
+| 4. Statistics and ML (built) | Handicap, two models, simulator, MLflow | Each is compared with its baseline |
 | 5. Dashboard | Google Sheets export, Tableau pages | The dashboard works on sample data |
 | 6. Real data | Load my CSVs, fix mismatches, retrain, write findings | The published dashboard answers the main question |
 

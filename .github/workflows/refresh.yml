@@ -29,3 +29,5 @@ jobs:
       - run: uv run --no-dev python -m pipeline.extract
       - run: uv run --no-dev dbt build --project-dir dbt --profiles-dir dbt
       - run: uv run --no-dev python -m pipeline.reconcile
+      - run: uv run --no-dev python -m pipeline.handicap
+      - run: uv run --no-dev python -m ml

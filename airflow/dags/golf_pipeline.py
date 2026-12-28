@@ -1,4 +1,4 @@
-"""Every step, from CSV files to a checked warehouse. Trigger it after adding rounds."""
+"""Every step, from CSV files to model results. Trigger it after adding rounds."""
 
 from datetime import timedelta
 
@@ -32,4 +32,7 @@ with DAG(
     reconcile = BashOperator(task_id="reconcile_totals",
                              bash_command=f"{BIN}/python -m pipeline.reconcile")
 
-    load >> extract >> dbt >> reconcile
+    handicap = BashOperator(task_id="handicap", bash_command=f"{BIN}/python -m pipeline.handicap")
+    models = BashOperator(task_id="models_and_simulator", bash_command=f"{BIN}/python -m ml")
+
+    load >> extract >> dbt >> reconcile >> [handicap, models]

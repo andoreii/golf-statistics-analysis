@@ -4,7 +4,7 @@ Where am I losing strokes, and what should I practise to lower my scores fastest
 
 An end-to-end data project on 300–400 of my own golf rounds since March 2024. See [PLAN.md](PLAN.md) for the full design and [docs/erd.html](docs/erd.html) for the database diagram.
 
-**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built and run from one Airflow trigger (phase 3). GitHub tests every change and refreshes the warehouse from Supabase every week. Everything in `data/sample/` is made up.
+**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built and run from one Airflow trigger (phase 3). GitHub tests every change and refreshes everything from Supabase every week. The handicap, models and simulator (phase 4) are built. The dashboard is next. Everything in `data/sample/` is made up.
 
 ## Run it
 
@@ -35,9 +35,32 @@ uv run --env-file .env python -m pipeline.reconcile
 
 Every run replaces everything. Tables expire 60 days after the last run.
 
+## Run the statistics and models
+
+```bash
+uv run --env-file .env python -m pipeline.handicap
+uv run --env-file .env python -m ml
+```
+
+| Table in `ml` | What it answers |
+|---|---|
+| `handicap_history` | What is my unofficial handicap after each finished 18-hole round? |
+| `green_hit_predictions` | How likely am I to hit the green from each distance with each club? |
+| `hole_score_predictions` | How close can a model get to my score, before I play the hole? |
+| `simulation_results` | Which mistakes cost me most, if I fixed one in four of each? |
+| `model_metrics` | Did each model beat its simple baseline, and which one was used? |
+
+Models learn from earlier rounds and are checked on later ones. A model that can't beat its baseline isn't used.
+
+To compare past runs, start MLflow and open <http://localhost:5000>:
+
+```bash
+uv run mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db
+```
+
 ## Run everything at once
 
-Airflow runs the load and all three warehouse steps in order.
+Airflow runs the load, the warehouse steps and the models in order.
 
 ```bash
 docker compose --profile airflow up -d --build --wait
@@ -45,7 +68,7 @@ docker compose --profile airflow up -d --build --wait
 
 Open <http://localhost:8080>, choose `golf_pipeline` and trigger it. Pick `data/sample` for both folders to use the made-up rounds. Stop it with `docker compose --profile airflow stop airflow`.
 
-On GitHub, `ci.yml` tests every change. `refresh.yml` rebuilds the warehouse from Supabase every Monday, or when started by hand. It needs:
+On GitHub, `ci.yml` tests every change. `refresh.yml` rebuilds everything after Supabase every Monday, or when started by hand. It needs:
 
 | Kind | Name | Value |
 |---|---|---|
