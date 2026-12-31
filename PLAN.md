@@ -2,7 +2,7 @@
 
 **Question this project answers:** Where am I losing strokes, and what should I practise to lower my scores fastest?
 
-**Data:** 300–400 of my own rounds from March 2024 onward, recorded at three levels of detail.
+**Data:** 367 of my own rounds from March 2024 to December 2026, recorded at three levels of detail.
 
 | Period | Tracking level | Recorded per hole |
 |---|---|---|
@@ -11,8 +11,6 @@
 | Apr 2026 onward | `full` | Strokes, putts, first-putt distance, tee shot, approach, penalties |
 
 Some rounds since April 2026 have only strokes and putts, so they count as `putts`.
-
-**Target roles, in order:** Data Analyst, Data Engineer, Data Scientist, ML Engineer.
 
 ## 1. Decisions
 
@@ -25,7 +23,7 @@ Some rounds since April 2026 have only strokes and putts, so they count as `putt
 | Penalties | Number of penalty strokes, already included in strokes. |
 | Par 3s | Have a tee shot result (never `fairway`) and no approach. |
 | Par 5s | The approach is the shot meant to reach the green, not the layup. |
-| First-putt distance | Optional, recorded from now on. |
+| First-putt distance | Optional, recorded since April 2026. |
 | Weather and conditions | Only what I record on recent rounds. No weather API and no backfill. |
 | Course data | Taken from my round files. For the tees I played, eight of the eleven courses have an estimated slope, and Southern Links and Ginoza an estimated rating too. Those 18 rounds count towards the handicap. Replace the estimates in `data/courses/tees.csv` when the Japan Golf Association's lookup is back online. |
 | Privacy | Public repo and dashboard, with real course names and dates. Raw CSVs and credentials stay out of Git. |
@@ -42,9 +40,10 @@ flowchart LR
   F --> G[dbt staging and marts]
   G --> H[Handicap, ML, simulator]
   H --> I[(BigQuery ml)]
-  G --> J[Google Sheets]
+  G --> J[Web dashboard]
   I --> J
-  J --> K[Tableau Public]
+  G --> K[Tableau workbook]
+  I --> K
   L[Future iOS app] -.-> D
 ```
 
@@ -57,22 +56,21 @@ flowchart LR
 
 | Tool | Used for | Why I chose it |
 |---|---|---|
-| SQL | Transformations and analysis | It is the skill asked for most consistently in data analyst postings. |
+| SQL | Transformations and analysis | It is the clearest way to shape and question tables, and anyone can check it. |
 | Python + pandas | Loading, extraction, ML | It is the standard language for data work and covers engineering, analysis and ML in one place. |
 | PostgreSQL | Source database | It is a widely used relational database whose constraints stop bad golf data at the door. |
 | Supabase | Hosting Postgres | Its free tier also provides the login and API features the iOS app will need. |
 | BigQuery | Analytics warehouse | It is a major cloud warehouse with a free sandbox that needs no credit card. |
 | dbt Core | Data models, tests, documentation | It is the standard tool for version-controlled, tested SQL in modern data teams. |
-| Apache Airflow | Pipeline orchestration | It is the orchestrator data engineering job descriptions name most often. |
+| Apache Airflow | Pipeline orchestration | It runs the steps in the right order and shows what happened in every run. |
 | Docker | Running Airflow | It lets anyone reviewing the project start the same setup with one command. |
-| Git + GitHub | Version control and portfolio | It is how data teams review work and where employers will look at mine. |
+| Git + GitHub | Version control | Every change is recorded and can be reviewed. |
 | GitHub Actions | Tests and weekly refresh | It gives free automated testing and scheduling for public repositories. |
 | scikit-learn | ML models | It is the standard library for tabular ML and suits a dataset of this size. |
 | MLflow | Experiment tracking | It is a widely used open-source way to compare and version models. |
-| Jupyter | Exploratory analysis | It is where analysts and data scientists commonly show their reasoning next to the results. |
 | pytest | Python tests | It is the most common Python test tool and shows the calculations can be trusted. |
-| Google Sheets | Feeding the dashboard | It is the only source Tableau Public refreshes automatically. |
-| Tableau Public | Dashboard | It is a top-two BI tool in analyst postings, runs on a Mac and publishes for free. |
+| Google Sheets | Sharing the dashboard tables | It is the source a linked Tableau Public workbook can refresh from by itself. |
+| Tableau Public | Second version of the dashboard | It is a widely used BI tool, runs on a Mac and publishes for free. |
 
 **Left out on purpose:** Spark, Kafka and Kubernetes (the data is thousands of rows, not billions), Snowflake (free trial only), Power BI (Desktop is Windows-only), deep learning (too little data) and a live prediction API (nothing would call it until the iOS app exists).
 
@@ -169,7 +167,7 @@ Known limits, accepted for now:
 | Lost to penalties | `penalties` |
 | Lost reaching the green | `(strokes - putts - penalties) - (par - 2)` |
 
-The three "lost" columns always add up to `to_par`, so every stroke over par is accounted for. They are calculated only for holes where putts and penalties were both recorded. This is **not** true strokes gained, which needs the distance and lie of every shot. A good chip also shows up as better putting. The dashboard will say so.
+The three "lost" columns always add up to `to_par`, so every stroke over par is accounted for. They are calculated only for holes where putts and penalties were both recorded. This is **not** true strokes gained, which needs the distance and lie of every shot. A good chip also shows up as better putting. The dashboard says so.
 
 ## 6. Analytics
 
@@ -180,7 +178,7 @@ The design lives in `docs/dashboard/` as web pages, and Tableau follows it. Ever
 3. **Shots and clubs:** miss direction, "Out" rate and greens hit by club and distance.
 4. **What to practise:** the simulator's ranked answer to the main question.
 
-One notebook explores the data and states the findings in plain language, with uncertainty ranges.
+The [README](README.md) states the findings in plain language.
 
 ## 7. Statistics and ML
 
@@ -215,6 +213,7 @@ The handicap is unofficial. It leaves out the daily playing-conditions adjustmen
 ## 9. Repository layout
 
 ```text
+docs/index.html    sends visitors to the dashboard
 docs/erd.html      interactive ERD
 docs/dashboard/    the dashboard as web pages, published on GitHub Pages
 tableau/           the Tableau workbook, written by code
@@ -229,14 +228,13 @@ mlruns/            MLflow history (not in Git)
 dbt/               staging, marts, dashboard, tests
 airflow/           one DAG and its Docker image
 compose.yml        local Postgres and Airflow
-notebooks/         exploratory analysis
 tests/             pytest
 .github/workflows/ ci.yml, refresh.yml
 ```
 
 ## 10. Build phases
 
-Real CSVs come later, so phases 1–5 are built and tested on clearly labelled made-up rounds in all three formats. Made-up results are never published as mine.
+Phases 1–5 were built and tested on clearly labelled made-up rounds before my real ones were loaded. Made-up results are never published as mine.
 
 | Phase | Build | Done when |
 |---|---|---|
@@ -246,22 +244,15 @@ Real CSVs come later, so phases 1–5 are built and tested on clearly labelled m
 | 3. Automation (built) | Airflow DAG, CI, weekly refresh | The full pipeline runs from one trigger |
 | 4. Statistics and ML (built) | Handicap, two models, simulator, MLflow | Each is compared with its baseline |
 | 5. Dashboard (web version published, Tableau not yet) | Google Sheets export, Tableau pages | The dashboard works on sample data |
-| 6. Real data (rounds loaded) | Load my CSVs, fix mismatches, retrain, write findings | The published dashboard answers the main question |
+| 6. Real data (done) | Load my CSVs, fix mismatches, retrain, write findings | The published dashboard answers the main question |
 
-## 11. What I need to provide
-
-- [x] Three round CSVs in `data/raw/`
-- [x] Course data in `data/courses/`
-- [ ] Free accounts: GitHub, Supabase, Google Cloud, Tableau Public
-- [ ] Credentials, entered by me into `.env` and GitHub Secrets
-
-## 12. Risks
+## 11. Risks
 
 | Risk | Response |
 |---|---|
 | The BigQuery sandbox blocks something dbt needs | Tested in phase 0: loading, replacing and rebuilding tables, views and dbt tests all work without billing. Row-level inserts are blocked, so nothing may use them. The fallback is DuckDB. |
 | The sandbox's 10 GiB storage is a lifetime total | Each rebuild should be a few MB at most. Each rebuild with sample data stores about 1.2 MB, so there is room for thousands. |
-| Supabase pauses idle projects after about a week | The weekly refresh may not be enough to prevent this, so the README covers restarting it. |
+| Supabase pauses idle projects after about a week | The weekly refresh may not be enough to prevent this, so [SETUP.md](SETUP.md) covers restarting it. |
 | GitHub stops schedules after 60 days without repo activity | Re-enable from the Actions page. |
 | My CSVs don't match the expected layout | Column mapping is kept separate for each of the three files. |
 | Full-stats rounds are limited | Simple models, honest baselines and uncertainty ranges. |

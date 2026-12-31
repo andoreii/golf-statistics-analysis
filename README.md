@@ -1,138 +1,58 @@
-# Golf Statistics Analysis
+# Where am I losing strokes?
 
-Where am I losing strokes, and what should I practise to lower my scores fastest?
+I recorded 367 of my own golf rounds from March 2024 to December 2026, then built a data pipeline, models and a dashboard to answer one question: **what should I practise to lower my scores fastest?**
 
-**[See the live dashboard](https://andoreii.github.io/golf-statistics-analysis/dashboard/)**
+**[Open the live dashboard](https://andoreii.github.io/golf-statistics-analysis/dashboard/)** · [Design and decisions](PLAN.md) · [Database diagram](https://andoreii.github.io/golf-statistics-analysis/erd.html) · [Run it yourself](SETUP.md)
 
-An end-to-end data project on 300–400 of my own golf rounds since March 2024. See [PLAN.md](PLAN.md) for the full design and [docs/erd.html](docs/erd.html) for the database diagram.
+[![Bar chart ranking five fixes by strokes saved a round. More up-and-downs saves 2.7 and hitting more greens saves 2.4. The other three save 0.6 or less.](docs/images/practice.jpg)](https://andoreii.github.io/golf-statistics-analysis/dashboard/#practice)
 
-**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built and run from one Airflow trigger (phase 3). GitHub tests every change and refreshes everything from Supabase every week. The handicap, models and simulator (phase 4) are built. The dashboard is built as web pages, published on GitHub Pages, and in Tableau, fed by a Google Sheet and not published yet (phase 5). My 367 real rounds are loaded (phase 6). Everything in `data/sample/` is made up.
+## What I found
 
-## Run it
+- **Practise the short game and shots at the green.** Fixing one in four failed up-and-downs would save about 2.7 strokes a round, and one in four missed greens about 2.4. Each is worth at least four times as much as any other fix I tested. An up-and-down means missing the green but still making par.
+- **Almost all my extra strokes come before I reach the green.** Getting there costs 14.5 strokes a round and penalties cost 1.6, while putting gives back 3.6.
+- **My misses have a pattern.** Tee shots miss left (34%) far more than right (15%). Shots at the green most often come up short (28%).
+- **I am improving.** I averaged 31 over par in my first 12 months and 14 over par in my last 12.
 
-You need [uv](https://docs.astral.sh/uv/) and Docker.
+These numbers are from January 2027. The dashboard updates every week.
 
-```bash
-cp .env.example .env
-docker compose up -d --wait
-uv run --env-file .env python -m pipeline.load data/sample data/sample
-uv run pytest
+[![Two drawn golf holes with a dot for every shot in 100. Half of tee shots reach the fairway and 34% miss left. 41% of shots at the green land on it and 28% are too short.](docs/images/shots.jpg)](https://andoreii.github.io/golf-statistics-analysis/dashboard/#shots)
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Round files] --> B[(Postgres)]
+  B --> C[(BigQuery)]
+  C --> D[dbt models and tests]
+  D --> E[Handicap, models, simulator]
+  D --> F[Web dashboard]
+  E --> F
+  D --> G[Tableau workbook]
+  E --> G
 ```
 
-The database creates its tables the first time it starts. After changing `db/schema.sql`, recreate it with `docker compose down -v`, which deletes the local data, then start it again.
-
-## Build the warehouse
-
-You need a Google Cloud project without billing, and a service account key with the BigQuery Data Editor and BigQuery Job User roles. Put the key's path and the project ID in `.env`.
-
-```bash
-uv run --env-file .env python -m pipeline.extract
-uv run --env-file .env dbt build --project-dir dbt --profiles-dir dbt
-uv run --env-file .env python -m pipeline.reconcile
-```
-
-1. `extract` copies the eight Postgres tables into the `raw` dataset.
-2. `dbt build` creates the `staging` views and the `marts` star schema, and runs every test.
-3. `reconcile` fails if the finished tables don't add up to the same totals as Postgres.
-
-Every run replaces everything. Tables expire 60 days after the last run.
-
-## Run the statistics and models
-
-```bash
-uv run --env-file .env python -m pipeline.handicap
-uv run --env-file .env python -m ml
-```
-
-| Table in `ml` | What it answers |
+| Step | Built with |
 |---|---|
-| `handicap_history` | What is my unofficial handicap after each finished 18-hole round? |
-| `green_hit_predictions` | How likely am I to hit the green from each distance with each club? |
-| `hole_score_predictions` | How close can a model get to my score, before I play the hole? |
-| `simulation_results` | Which mistakes cost me most, if I fixed one in four of each? |
-| `model_metrics` | Did each model beat its simple baseline, and which one was used? |
+| Check and load every round | Python, PostgreSQL on Supabase |
+| Turn it into a tested star schema | BigQuery, dbt, SQL |
+| Predict greens and scores, and simulate fixes | scikit-learn, pandas, MLflow |
+| Run it all in order | Airflow in Docker |
+| Test every change, refresh every Monday | GitHub Actions, pytest |
+| Show the answer | JavaScript and SVG, Tableau |
 
-Models learn from earlier rounds and are checked on later ones. A model that can't beat its baseline isn't used.
+It runs entirely on free tiers.
 
-## See the dashboard
+## What makes the numbers trustworthy
 
-Open [docs/dashboard/index.html](docs/dashboard/index.html) in a browser. It needs no server, and it is the design the Tableau dashboard follows. The `dashboard` tables behind it are built by `dbt build`.
+- **Bad data stops at the door.** If one line in a file is wrong, nothing is loaded and every problem is listed.
+- **Totals are checked end to end.** The refresh stops before publishing if BigQuery and Postgres disagree.
+- **Models have to earn their place.** They learn from earlier rounds and are tested on later ones, against a simple guess. The green model's error (log loss) is 9% lower than the guess, and the score model's average miss is 22% smaller.
+- **Small samples are not ranked.** Headlines only name courses and holes I have played at least 10 times.
 
-```bash
-uv run --env-file .env python -m pipeline.export docs/dashboard/data.js
-```
+## Limits
 
-This refreshes the numbers on the web pages. The live site changes when `docs/dashboard/data.js` is pushed to `main`, which the Monday refresh does by itself when the numbers change. If `GOOGLE_SHEET_ID` is set in `.env`, it also replaces one tab per table in that Google Sheet, which feeds Tableau. Turn on the Google Sheets API in the Google Cloud project, and share the sheet with the service account as an editor.
-
-### Build it in Tableau
-
-The Tableau workbook is written by code: `tableau/charts.py` describes the four pages and `tableau/build.py` turns them into a file Tableau opens.
-
-1. In Tableau Public, connect to the Google Sheet, drag in the `rounds` tab, and save the workbook with File > Save As. This gives the script a working connection to copy.
-2. Build the dashboard from it:
-
-```bash
-uv run --env-file .env --with tableauhyperapi python -m tableau.build saved-by-tableau.twb golf-dashboard.twbx
-```
-
-Titles are worked out inside Tableau, so they change with the data. Tableau files hold my account and sheet ID, so Git ignores them.
-
-## Compare model runs
-
-To compare past runs, start MLflow and open <http://localhost:5000>:
-
-```bash
-uv run mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db
-```
-
-## Run everything at once
-
-Airflow runs the load, the warehouse steps and the models in order.
-
-```bash
-docker compose --profile airflow up -d --build --wait
-```
-
-Open <http://localhost:8080>, choose `golf_pipeline` and trigger it. Pick `data/sample` for both folders to use the made-up rounds. Stop it with `docker compose --profile airflow stop airflow`.
-
-On GitHub, `ci.yml` tests every change. `refresh.yml` rebuilds everything after Supabase every Monday, or when started by hand, and publishes new numbers to the live dashboard. It needs:
-
-| Kind | Name | Value |
-|---|---|---|
-| Secret | `DATABASE_URL` | Supabase's Session pooler connection string |
-| Secret | `GOOGLE_SHEET_ID` | The Google Sheet that feeds Tableau (optional) |
-| Variable | `GCP_PROJECT` | Google Cloud project ID |
-| Variable | `GCP_SERVICE_ACCOUNT` | Service account email |
-| Variable | `GCP_WORKLOAD_IDENTITY_PROVIDER` | Full provider name, for Google's keyless sign-in |
-
-If the refresh stops working:
-
-- **Supabase paused the project** after about a week without use: restore it from the Supabase dashboard.
-- **GitHub turned the schedule off** after 60 days without repository activity: enable it again on the Actions page.
-
-## Use Supabase
-
-1. Create a free project, then run `db/schema.sql` once in its SQL Editor.
-2. Set `DATABASE_URL` in `.env` to its Session pooler connection string. Every command, and Airflow, then uses Supabase instead of the local database.
-
-The tables are in their own `golf` schema with row level security on, so Supabase's public API can't reach them.
-
-## Load real data
-
-1. Convert my own round files. This writes the three course files in `data/courses/` and the three round files in `data/raw/`, which is not in Git:
-
-   ```bash
-   uv run python -m pipeline.convert "/path/to/my round files"
-   ```
-
-2. Check that `data/clubs.csv` lists every club used.
-3. Load them with `uv run --env-file .env python -m pipeline.load`.
-
-Files in another layout can skip step 1: write the six CSVs by hand, with `data/sample/` as a guide. Enter a 9-hole course as 18 holes.
-
-Use an empty database, so sample rounds don't mix with real ones.
-
-- If anything is wrong, nothing is loaded and every problem is listed with its line number.
-- Loading again is safe. Corrected rounds are updated, and rounds missing from the files are listed, not deleted.
-- A round is identified by its date, course, tee, nine and `round_number`. If you correct one of those, it loads as a new round and the old one is listed for you to delete.
-- Dates look like `2025-03-04`. Codes can be written `Out Right` or `out_right`.
+- The practice advice compares my bad holes with my better ones. It shows where strokes go, not what practice guarantees. The savings overlap, so they can't be added together.
+- This is not true "strokes gained", which needs the position of every shot.
+- Shot details start in April 2026, so the practice and shot results cover 1,629 holes, not all 5,841.
+- The simulator matches my average score, but its rounds vary less than my real ones (a spread of 4.1 strokes against 5.4).
+- My handicap is my own estimate. 18 rounds use estimated course ratings or slopes.
