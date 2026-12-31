@@ -2,9 +2,11 @@
 
 Where am I losing strokes, and what should I practise to lower my scores fastest?
 
+**[See the live dashboard](https://andoreii.github.io/golf-statistics-analysis/dashboard/)**
+
 An end-to-end data project on 300–400 of my own golf rounds since March 2024. See [PLAN.md](PLAN.md) for the full design and [docs/erd.html](docs/erd.html) for the database diagram.
 
-**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built and run from one Airflow trigger (phase 3). GitHub tests every change and refreshes everything from Supabase every week. The handicap, models and simulator (phase 4) are built. The dashboard is built as web pages and in Tableau, fed by a Google Sheet, and is not published yet (phase 5). My 367 real rounds are loaded (phase 6). Everything in `data/sample/` is made up.
+**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built and run from one Airflow trigger (phase 3). GitHub tests every change and refreshes everything from Supabase every week. The handicap, models and simulator (phase 4) are built. The dashboard is built as web pages, published on GitHub Pages, and in Tableau, fed by a Google Sheet and not published yet (phase 5). My 367 real rounds are loaded (phase 6). Everything in `data/sample/` is made up.
 
 ## Run it
 
@@ -60,7 +62,7 @@ Open [docs/dashboard/index.html](docs/dashboard/index.html) in a browser. It nee
 uv run --env-file .env python -m pipeline.export docs/dashboard/data.js
 ```
 
-This refreshes the numbers on the web pages. If `GOOGLE_SHEET_ID` is set in `.env`, it also replaces one tab per table in that Google Sheet, which feeds Tableau. Turn on the Google Sheets API in the Google Cloud project, and share the sheet with the service account as an editor.
+This refreshes the numbers on the web pages. The live site changes when `docs/dashboard/data.js` is pushed to `main`. If `GOOGLE_SHEET_ID` is set in `.env`, it also replaces one tab per table in that Google Sheet, which feeds Tableau. Turn on the Google Sheets API in the Google Cloud project, and share the sheet with the service account as an editor.
 
 ### Build it in Tableau
 

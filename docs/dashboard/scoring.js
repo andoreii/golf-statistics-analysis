@@ -69,7 +69,7 @@
       const wide = line.getComputedTextLength();
       line.setAttribute('x', Math.max(0, Math.min(toLeft ? tx - wide : tx, w - wide)));
     }
-    if (lo >= 0 && (wide || words.every(t => t.getAttribute('x') > left))) {
+    if (lo >= 0 && (wide || (y(0) - y(10) > 66 && words.every(t => t.getAttribute('x') > left)))) { // on a phone, only if it clears the +10
       const ax = wide ? left + 14 : left - 23;
       svg.append(G.el('path', { d: `M${ax} ${y(0) - 34}v24m-5 -6l5 6l5 -6`, stroke: 'var(--ink)', 'stroke-width': 1.5, fill: 'none', transform: wide ? null : 'translate(0 -6)' }),
         wide ? G.text(ax + 13, y(0) - 15, 'Closer to par is better', { class: 'halo' }) : G.text(left - 6, y(0) - 48, 'Better', { 'text-anchor': 'end' }));
