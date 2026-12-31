@@ -7,14 +7,14 @@ from tableau.build import Page, Sheet, Source, kind, workbook
 SAVED = "<named-connections><named-connection name='drive'><connection class='google-drive' /></named-connection></named-connections>"
 
 
-def build():
+def build(saved=SAVED):
     rows = [{"played_on": date(2026, 1, 31), "course_name": "A & B's", "to_par": 9, "average": 13},
             {"played_on": date(2026, 2, 1), "course_name": "C", "to_par": 12, "average": None}]
     source = Source("rounds", rows, {"says": ("string", "IIF([to_par] < 10, 'under \"10\"', 'over')")}, colors={"course_name": {"A & B's": "#17803f"}})
     sheet = Sheet("Trend", source, title=[("<attr:says:n>|Second line & more", 13, "#141414", True)], cols=["none:played_on"],
                   rows=["sum:to_par", "sum:average"], dual="sum:average", keep={"none:course_name:n": ["A & B's"]},
                   panes=[dict(mark="Circle", label=[("<sum:to_par>", 10, None, True)]), dict(mark="Line")])
-    body, _ = workbook(SAVED, [Page("Scoring", 500, [(sheet, 0, 0, 1100, 400), ([("A note", 9, "#5c625f", False)], 0, 400, 1100, 100)])])
+    body, _ = workbook(saved, [Page("Scoring", 500, [(sheet, 0, 0, 1100, 400), ([("A note", 9, "#5c625f", False)], 0, 400, 1100, 100)])])
     return body, ET.fromstring(body)
 
 
@@ -23,6 +23,12 @@ def test_every_field_a_sheet_uses_is_declared():
     declared = {c.get("name") for c in root.iter("column-instance")}
     used = set(re.findall(r"\[federated\.rounds\]\.(\[[a-z]+:[^\]]+\])", body))
     assert used and used <= declared
+
+
+def test_without_a_saved_connection_it_only_uses_the_packed_file():
+    linked, plain = build()[0], build(None)[0]
+    assert "google" in linked and "<extract " in linked
+    assert "google" not in plain and "<extract " not in plain and "dbname='Data/Extracts/rounds.hyper'" in plain
 
 
 def test_two_axes_make_two_layers():

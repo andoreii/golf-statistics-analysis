@@ -1,10 +1,14 @@
 """Writes the Tableau workbook from the chart definitions in charts.py.
 
-The Google Drive connection is copied from a workbook saved by Tableau itself, because it holds my
-account and sheet ID. Both files stay on my Mac, outside Git. Tableau Public only opens workbooks
-with their data packed in, so each table also goes in as a Hyper extract.
+Each table is packed in as a Hyper file. Without a second file name, that is all the workbook holds,
+so it is safe to publish.
 
-    uv run --env-file .env --with tableauhyperapi python -m tableau.build saved-by-tableau.twb golf-dashboard.twbx
+    uv run --env-file .env --with tableauhyperapi python -m tableau.build golf-dashboard.twbx
+
+To also link it to the Google Sheet, add a workbook that Tableau saved with that connection. The result
+then holds my account and sheet ID, so don't publish it.
+
+    uv run --env-file .env --with tableauhyperapi python -m tableau.build golf-dashboard.twbx saved-by-tableau.twb
 """
 
 import re
@@ -64,7 +68,10 @@ class Source:
                 f"role='{'measure' if number else 'dimension'}' type='{kind_}'>{inner}</column>")
 
     def xml(self):
-        link = re.search(r"<named-connection [^>]*name='([^']+)'", self.connection)[1]
+        file = ("<connection access_mode='readonly' author-locale='en_US' "
+                f"class='hyper' dbname='Data/Extracts/{self.name}.hyper' default-settings='hyper' schema='Extract' "
+                "sslmode='' tablename='Extract' username='tableau_internal_user'")
+        inside = "<relation name='Extract' table='[Extract].[Extract]' type='table' />"
         columns = "".join(f"<column datatype='{t}' name='{c}' ordinal='{i}' />"
                           for i, (c, t) in enumerate(self.types.items()))
         marks = "".join(
@@ -74,14 +81,18 @@ class Source:
         names = "".join(f"<column-instance column='[{f}]' derivation='None' name='[none:{f}:nk]' pivot='key' "
                         "type='nominal' />" for f in dict.fromkeys(f for fields in self.looks.values() for f in fields))
         style = f"<style><style-rule element='mark'>{marks}</style-rule></style>" if marks else ""
+        if self.connection:  # the Google Sheet, with the file as a saved copy of it
+            link = re.search(r"<named-connection [^>]*name='([^']+)'", self.connection)[1]
+            origin = (f"{self.connection}<relation connection='{link}' name='{self.name}' "
+                      f"table='[{self.name}$]' type='table'><columns header='yes' outcome='2'>{columns}</columns></relation>")
+            copy = f"<extract count='-1' enabled='true' units='records'>{file}>{inside}</connection></extract>"
+        else:  # only the file, so the workbook holds no account or sheet ID
+            origin = (f"<named-connections><named-connection caption='{self.name}' name='hyper.{self.name}'>{file} />"
+                      "</named-connection></named-connections>" + inside.replace("<relation", f"<relation connection='hyper.{self.name}'"))
+            copy = ""
         return (f"<datasource caption='{self.name}' inline='true' name='{self.id}' version='18.1'>"
-                f"<connection class='federated'>{self.connection}<relation connection='{link}' name='{self.name}' "
-                f"table='[{self.name}$]' type='table'><columns header='yes' outcome='2'>{columns}</columns></relation>"
-                "</connection><aliases enabled='yes' />" + "".join(self.column(c) for c in [*self.types, *self.calcs]) + names
-                + "<extract count='-1' enabled='true' units='records'><connection access_mode='readonly' author-locale='en_US' "
-                f"class='hyper' dbname='Data/Extracts/{self.name}.hyper' default-settings='hyper' schema='Extract' "
-                "sslmode='' tablename='Extract' username='tableau_internal_user'><relation name='Extract' "
-                f"table='[Extract].[Extract]' type='table' /></connection></extract>{style}</datasource>")
+                f"<connection class='federated'>{origin}</connection><aliases enabled='yes' />"
+                + "".join(self.column(c) for c in [*self.types, *self.calcs]) + names + f"{copy}{style}</datasource>")
 
     def extract(self, hyper, folder):
         from tableauhyperapi import Connection, CreateMode, Inserter, SqlType, TableDefinition, TableName
@@ -255,7 +266,7 @@ def workbook(saved, pages):
     sheets = list({id(z[0]): z[0] for p in pages for z in p.zones if isinstance(z[0], Sheet)}.values())
     sources = list({id(s.source): s.source for s in sheets}.values())
     for source in sources:
-        source.connection = re.search(r"<named-connections>.*?</named-connections>", saved, re.S)[0]
+        source.connection = re.search(r"<named-connections>.*?</named-connections>", saved, re.S)[0] if saved else ""
     return ("<?xml version='1.0' encoding='utf-8' ?>\n<workbook original-version='18.1' source-build='2026.2.2' "
             "source-platform='mac' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>"
             f"<datasources>{''.join(s.xml() for s in sources)}</datasources><worksheets>{''.join(s.xml() for s in sheets)}"
@@ -265,12 +276,12 @@ def workbook(saved, pages):
             + "</windows></workbook>\n"), sources
 
 
-def main(saved, out):
+def main(out, saved=None):
     from tableauhyperapi import HyperProcess, Telemetry  # only needed here, so the tests run without it
 
     from tableau.charts import pages
     pages, out = pages(), Path(out)
-    body, sources = workbook(Path(saved).read_text(), pages)
+    body, sources = workbook(saved and Path(saved).read_text(), pages)
     with (tempfile.TemporaryDirectory() as folder, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as package,
           HyperProcess(Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU, parameters={"log_dir": folder}) as hyper):
         package.writestr(out.stem + ".twb", body)
