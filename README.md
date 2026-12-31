@@ -62,7 +62,7 @@ Open [docs/dashboard/index.html](docs/dashboard/index.html) in a browser. It nee
 uv run --env-file .env python -m pipeline.export docs/dashboard/data.js
 ```
 
-This refreshes the numbers on the web pages. The live site changes when `docs/dashboard/data.js` is pushed to `main`. If `GOOGLE_SHEET_ID` is set in `.env`, it also replaces one tab per table in that Google Sheet, which feeds Tableau. Turn on the Google Sheets API in the Google Cloud project, and share the sheet with the service account as an editor.
+This refreshes the numbers on the web pages. The live site changes when `docs/dashboard/data.js` is pushed to `main`, which the Monday refresh does by itself when the numbers change. If `GOOGLE_SHEET_ID` is set in `.env`, it also replaces one tab per table in that Google Sheet, which feeds Tableau. Turn on the Google Sheets API in the Google Cloud project, and share the sheet with the service account as an editor.
 
 ### Build it in Tableau
 
@@ -95,11 +95,12 @@ docker compose --profile airflow up -d --build --wait
 
 Open <http://localhost:8080>, choose `golf_pipeline` and trigger it. Pick `data/sample` for both folders to use the made-up rounds. Stop it with `docker compose --profile airflow stop airflow`.
 
-On GitHub, `ci.yml` tests every change. `refresh.yml` rebuilds everything after Supabase every Monday, or when started by hand. It needs:
+On GitHub, `ci.yml` tests every change. `refresh.yml` rebuilds everything after Supabase every Monday, or when started by hand, and publishes new numbers to the live dashboard. It needs:
 
 | Kind | Name | Value |
 |---|---|---|
 | Secret | `DATABASE_URL` | Supabase's Session pooler connection string |
+| Secret | `GOOGLE_SHEET_ID` | The Google Sheet that feeds Tableau (optional) |
 | Variable | `GCP_PROJECT` | Google Cloud project ID |
 | Variable | `GCP_SERVICE_ACCOUNT` | Service account email |
 | Variable | `GCP_WORKLOAD_IDENTITY_PROVIDER` | Full provider name, for Google's keyless sign-in |

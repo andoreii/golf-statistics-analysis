@@ -32,4 +32,42 @@ jobs:
       - run: uv run --no-dev python -m pipeline.reconcile
       - run: uv run --no-dev python -m pipeline.handicap
       - run: uv run --no-dev python -m ml
-      - run: uv run --no-dev python -m pipeline.export
+      - run: uv run --no-dev python -m pipeline.export docs/dashboard/data.js
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-data
+          path: docs/dashboard/data.js
+          if-no-files-found: error
+          retention-days: 7
+
+  # A separate job, so the one that installs packages and holds the database password can't change the repository.
+  publish:
+    needs: refresh
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-data
+          path: docs/dashboard
+      - name: Publish the numbers if they changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- docs/dashboard/data.js; then
+            echo "The live site is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh the dashboard numbers" -- docs/dashboard/data.js
+          git push origin main
+          # GitHub Pages ignores commits made by a workflow, so ask for the rebuild.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

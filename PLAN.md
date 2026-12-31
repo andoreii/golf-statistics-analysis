@@ -49,7 +49,7 @@ flowchart LR
 ```
 
 - **Airflow, on my Mac:** runs every step, including loading the CSVs.
-- **GitHub Actions, weekly:** runs everything after Supabase. It can't load CSVs because they aren't in Git.
+- **GitHub Actions, weekly:** runs everything after Supabase and publishes new numbers to the live dashboard. It can't load CSVs because they aren't in Git.
 - Both call the same Python and dbt commands, so there is one pipeline, not two.
 - Every run rebuilds BigQuery from scratch. The data is tiny, and the sandbox blocks row-level updates and deletes tables after 60 days.
 
