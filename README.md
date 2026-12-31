@@ -2,7 +2,7 @@
 
 I recorded 367 of my own golf rounds from March 2024 to December 2026, then built a data pipeline, models and a dashboard to answer one question: **what should I practise to lower my scores fastest?**
 
-**[Open the live dashboard](https://andoreii.github.io/golf-statistics-analysis/dashboard/)** · [Design and decisions](PLAN.md) · [Database diagram](https://andoreii.github.io/golf-statistics-analysis/erd.html) · [Run it yourself](SETUP.md)
+**[Open the live dashboard](https://andoreii.github.io/golf-statistics-analysis/dashboard/)** · [Tableau version](https://public.tableau.com/app/profile/andrei.fajutagana/viz/golf-dashboard/Scoring) · [Design and decisions](PLAN.md) · [Database diagram](https://andoreii.github.io/golf-statistics-analysis/erd.html) · [Run it yourself](SETUP.md)
 
 [![Bar chart ranking five fixes by strokes saved a round. More up-and-downs saves 2.7 and hitting more greens saves 2.4. The other three save 0.6 or less.](docs/images/practice.jpg)](https://andoreii.github.io/golf-statistics-analysis/dashboard/#practice)
 
@@ -13,7 +13,7 @@ I recorded 367 of my own golf rounds from March 2024 to December 2026, then buil
 - **My misses have a pattern.** Tee shots miss left (34%) far more than right (15%). Shots at the green most often come up short (28%).
 - **I am improving.** I averaged 31 over par in my first 12 months and 14 over par in my last 12.
 
-These numbers are from January 2027. The dashboard updates every week.
+These numbers are from January 2027. The web dashboard updates every week. The Tableau version is a copy from the same day.
 
 [![Two drawn golf holes with a dot for every shot in 100. Half of tee shots reach the fairway and 34% miss left. 41% of shots at the green land on it and 28% are too short.](docs/images/shots.jpg)](https://andoreii.github.io/golf-statistics-analysis/dashboard/#shots)
 

@@ -243,7 +243,7 @@ Phases 1–5 were built and tested on clearly labelled made-up rounds before my 
 | 2. Warehouse (built) | Extract, dbt models, dbt tests | Totals in BigQuery match Postgres |
 | 3. Automation (built) | Airflow DAG, CI, weekly refresh | The full pipeline runs from one trigger |
 | 4. Statistics and ML (built) | Handicap, two models, simulator, MLflow | Each is compared with its baseline |
-| 5. Dashboard (web version published, Tableau not yet) | Google Sheets export, Tableau pages | The dashboard works on sample data |
+| 5. Dashboard (published on the web and in Tableau) | Google Sheets export, Tableau pages | The dashboard works on sample data |
 | 6. Real data (done) | Load my CSVs, fix mismatches, retrain, write findings | The published dashboard answers the main question |
 
 ## 11. Risks
