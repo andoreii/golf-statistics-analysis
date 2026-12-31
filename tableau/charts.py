@@ -14,6 +14,9 @@ WHOLE = 'c"+"0;"−"0;"Par"'
 OVER = "IF ROUND({0}) = 0 THEN 'level par' ELSE STR(ABS(ROUND({0}))) + IIF({0} > 0, ' over par', ' under par') END"
 
 
+ENOUGH = 10  # a course or hole played fewer times is drawn, but never named in a title. Same as in docs/dashboard/lib.js
+
+
 def head(words):
     return (words, 13, INK, True)
 
@@ -101,20 +104,26 @@ def scoring(about):
                      panes=[dict(mark="Line", color=INK, size=0.6, tip=tip("Handicap <avg:settled>"))])
 
     places = load("courses", {
-        "main_tee": ("string", "{MAX(IF {FIXED [tee_name] : SUM([rounds])} = {MAX({FIXED [tee_name] : SUM([rounds])})} THEN [tee_name] END)}"),
-        "easiest": ("string", "'From the ' + LOWER([main_tee]) + ' tees, I score best at ' + "
-                              "{MAX(IF [tee_name] = [main_tee] AND [avg_to_par] = {FIXED [tee_name] : MIN([avg_to_par])} THEN [course_name] END)}"),
+        # Courses are only compared from the same tees, so a tee needs two of them with enough rounds
+        "known": ("real", f"IF [rounds] >= {ENOUGH} THEN [avg_to_par] END"),
+        "tee_rounds": ("integer", "IF {FIXED [tee_name] : COUNT([known])} > 1 THEN {FIXED [tee_name] : SUM(IF NOT ISNULL([known]) THEN [rounds] END)} END"),
+        "main_tee": ("string", "{MAX(IF [tee_rounds] = {MAX([tee_rounds])} THEN [tee_name] END)}"),
+        "usual_average": ("real", "{MAX(IF [rounds] = {MAX([rounds])} THEN [avg_to_par] END)}"),
+        "easiest": ("string", "IF ISNULL([main_tee]) THEN 'From the ' + LOWER({MAX(IF [rounds] = {MAX([rounds])} THEN [tee_name] END)}) + ' tees at ' + "
+                              "{MAX(IF [rounds] = {MAX([rounds])} THEN [course_name] END)} + ', which I play most, I average ' + "
+                              + OVER.format("[usual_average]") + " ELSE 'From the ' + LOWER([main_tee]) + ' tees, I score best at ' + "
+                              "{MAX(IF [tee_name] = [main_tee] AND [known] = {FIXED [tee_name] : MIN([known])} THEN [course_name] END)} END"),
         "tees": ("string", "[tee_name] + ' tees'"),
     }, formats={"avg_to_par": SIGNED, "best_to_par": WHOLE})
-    courses = Sheet("Courses", places, title=[head("<attr:easiest:n>"), note("The bar is my average strokes over par and the dot is my best round there. Shorter is better. Compare courses from the same tees, because the tees change a course's length.")],
+    courses = Sheet("Courses", places, title=[head("<attr:easiest:n>"), note("The bar is my average strokes over par and the dot is my best round there. Shorter is better. Compare courses from the same tees, because the tees change a course's length. With fewer than 10 rounds, an average can be luck.")],
                     cols=["avg:avg_to_par", "avg:best_to_par"], rows=["none:tees:n", "none:course_name:n"], dual="avg:best_to_par", detail=["attr:easiest:n"],
-                    axes={"avg:avg_to_par": {"hide": True}, "avg:best_to_par": {"hide": True}}, header={"none:tees:n": 80, "none:course_name:n": 125},
+                    axes={"avg:avg_to_par": {"hide": True}, "avg:best_to_par": {"hide": True}}, header={"none:tees:n": 90, "none:course_name:n": 190},
                     sort={"none:course_name:n": ("avg:avg_to_par", "ASC")},
-                    panes=[dict(mark="Bar", color=DOT, size=0.9, label=[("<avg:avg_to_par>", 10, INK, True)],
+                    panes=[dict(mark="Bar", color=DOT, size=0.9, label=[("\u00a0\u00a0<avg:avg_to_par>", 10, INK, True)],
                                 tip=tip("<avg:avg_to_par> on average", "<sum:rounds> rounds")),
                            dict(mark="Circle", color=INK, size=0.9, tip=tip("Best round: <avg:best_to_par>"))])
     return Page("Scoring", 1500, [(about, 20, 10, 1060, 60), (top, 20, 75, 1060, 100), (trend, 20, 215, 1060, 470),
-                                  (scorecard, 20, 715, 1060, 250), (handicap, 20, 1000, 510, 440), (courses, 570, 1000, 510, 440)])
+                                  (scorecard, 20, 715, 1060, 250), (handicap, 20, 1000, 450, 440), (courses, 500, 1000, 580, 440)])
 
 
 def strokes(about):
@@ -158,12 +167,13 @@ def strokes(about):
                                  tip=tip("<avg:strokes_per_18> strokes per 18 holes", "<sum:holes> holes"))])
 
     grid = load("hole_grid", {
-        "hardest": ("string", "'Hole ' + STR({MAX(IF [avg_to_par] = {MAX([avg_to_par])} THEN [hole_number] END)}) + ' at ' + "
-                              "{MAX(IF [avg_to_par] = {MAX([avg_to_par])} THEN [course_name] END)} + ' has been my hardest, ' + "
-                              "STR(ROUND({MAX([avg_to_par])}, 1)) + ' over par on average'"),
+        "ranked": ("real", f"IF [times_played] >= {ENOUGH} OR {{MAX([times_played])}} < {ENOUGH} THEN [avg_to_par] END"),
+        "hardest": ("string", "'Hole ' + STR({MAX(IF [ranked] = {MAX([ranked])} THEN [hole_number] END)}) + ' at ' + "
+                              "{MAX(IF [ranked] = {MAX([ranked])} THEN [course_name] END)} + ' has been my hardest, ' + "
+                              "STR(ROUND({MAX([ranked])}, 1)) + ' over par on average'"),
     }, formats={"avg_to_par": "n0.0"})
-    holes = Sheet("Hole grid", grid, title=[head("<attr:hardest:n>"), note("Laid out like a scorecard. Each number is my average strokes over par on that hole, and the deeper the red, the harder the hole. Gaps of 0.1 or 0.2 can be luck.")],
-                  cols=["none:hole_number:o"], rows=["none:course_name:n"], detail=["attr:hardest:n"], header={"none:course_name:n": 130},
+    holes = Sheet("Hole grid", grid, title=[head("<attr:hardest:n>"), note("Laid out like a scorecard. Each number is my average strokes over par on that hole, and the deeper the red, the harder the hole. Gaps of 0.1 or 0.2 can be luck, and holes played fewer than 10 times are not ranked.")],
+                  cols=["none:hole_number:o"], rows=["none:course_name:n"], detail=["attr:hardest:n"], header={"none:course_name:n": 190},
                   shades=("avg:avg_to_par", "#fdf3f0", "#f6b9ab", "#e8705a"),
                   panes=[dict(mark="Square", size=4, encode={"color": "avg:avg_to_par"}, label=[("<avg:avg_to_par>", 11, INK, True)],
                               tip=tip("<avg:avg_to_par> over par", "Par <avg:par>, <avg:yardage> yards, played <sum:times_played> times"))])

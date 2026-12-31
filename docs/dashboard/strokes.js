@@ -110,7 +110,7 @@
     const digits = sums(1) || !sums(2) ? 1 : 2;
     const amount = v => Math.abs(v).toFixed(digits);
     const [reach, pens, putt] = all, top = all.indexOf(Math.max(...all));
-    const first = data.rounds.filter(r => r.penalties != null).map(r => r.played_on).sort()[0], since = first ? ` since ${G.fmt.month(first)}, when I began recording putts and penalties` : '';
+    const first = data.rounds.filter(r => r.penalties != null).map(r => r.played_on).sort()[0], since = first ? ` since ${G.fmt.month(first)}, when I began recording penalties as well as putts` : '';
     const everyHole = ` Covers all ${G.fmt.n(data.summary.total_holes)} holes since ${G.fmt.month(data.summary.first_day)}.`;
     const most = all[top] > all.reduce((a, v) => a + Math.max(v, 0), 0) / 2;
 
@@ -236,9 +236,11 @@
     // 3. The scorecard
     const holes = data.hole_grid, mean = a => a.reduce((s, r) => s + r.avg_to_par * r.times_played, 0) / a.reduce((s, r) => s + r.times_played, 0);
     const courses = [...new Set(holes.map(r => r.course_name))].map(name => ({ name, rows: holes.filter(r => r.course_name === name) })).sort((a, b) => mean(b.rows) - mean(a.rows));
-    const hard = [...holes].sort((a, b) => b.avg_to_par - a.avg_to_par).slice(0, 3), easiest = Math.min(...holes.map(r => r.avg_to_par)), spread = hard[0].avg_to_par - easiest || 1;
+    const known = holes.filter(r => r.times_played >= G.ENOUGH), few = known.length < holes.length;
+    const hard = [...(known.length ? known : holes)].sort((a, b) => b.avg_to_par - a.avg_to_par).slice(0, 3);
+    const easiest = Math.min(...holes.map(r => r.avg_to_par)), spread = Math.max(...holes.map(r => r.avg_to_par)) - easiest || 1;
     const grid = G.figure(page, `Hole ${hard[0].hole_number} at ${hard[0].course_name} has been my hardest, ${over(hard[0].avg_to_par)} on average`,
-      'Laid out like a scorecard. Each number is my average strokes over par, and the deeper the red, the harder the hole. The top three are outlined, but gaps of 0.1 or 0.2 can be luck.' + everyHole);
+      'Laid out like a scorecard. Each number is my average strokes over par, and the deeper the red, the harder the hole. The top three are outlined, but gaps of 0.1 or 0.2 can be luck.' + (few && known.length ? ` Holes played fewer than ${G.ENOUGH} times are shown but not ranked.` : '') + everyHole);
     grid.append(G.el('p', { class: 'callout' }, `The three hardest: ${list(hard.map(r => `hole ${r.hole_number} at ${r.course_name} (par ${r.par}, ${G.fmt.signed(r.avg_to_par)})`))}.`));
     G.chart(grid, 'Average strokes over par on every hole of every course', (svg, w) => {
       const whole = w >= 900, side = w >= 520, label = side ? (courses.some(c => c.name.length > 20) ? 200 : 160) : 0, split = 12;

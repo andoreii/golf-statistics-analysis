@@ -1,6 +1,9 @@
 // Small helpers shared by the four pages. No chart library: every mark is drawn here or in the page's own file.
 const G = {};
 
+// A course or hole played fewer times than this is drawn, but never named in a title: one good day would decide it.
+G.ENOUGH = 10;
+
 // Elements. Text always goes in as text, never as markup.
 G.el = (tag, attrs = {}, ...kids) => {
   const svg = /^(svg|g|path|rect|circle|line|text|tspan|title|polyline|polygon|ellipse|defs|clipPath)$/.test(tag);

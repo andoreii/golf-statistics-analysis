@@ -4,7 +4,7 @@ Where am I losing strokes, and what should I practise to lower my scores fastest
 
 An end-to-end data project on 300–400 of my own golf rounds since March 2024. See [PLAN.md](PLAN.md) for the full design and [docs/erd.html](docs/erd.html) for the database diagram.
 
-**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built and run from one Airflow trigger (phase 3). GitHub tests every change and refreshes everything from Supabase every week. The handicap, models and simulator (phase 4) are built. The dashboard is built as web pages and in Tableau, fed by a Google Sheet, and is not published yet (phase 5). Everything in `data/sample/` is made up.
+**Status:** the source database (phase 1) and the BigQuery warehouse (phase 2) are built and run from one Airflow trigger (phase 3). GitHub tests every change and refreshes everything from Supabase every week. The handicap, models and simulator (phase 4) are built. The dashboard is built as web pages and in Tableau, fed by a Google Sheet, and is not published yet (phase 5). My 367 real rounds are loaded (phase 6). Everything in `data/sample/` is made up.
 
 ## Run it
 
@@ -116,10 +116,16 @@ The tables are in their own `golf` schema with row level security on, so Supabas
 
 ## Load real data
 
-1. Fill in `courses.csv`, `holes.csv` and `tees.csv` in `data/courses/`. Use `data/sample/` as a guide. Enter a 9-hole course as 18 holes.
-2. Check that `data/clubs.csv` lists every club you use.
-3. Put `rounds_strokes.csv`, `rounds_putts.csv` and `rounds_full.csv` in `data/raw/`, with one row per hole. That folder is not in Git.
-4. Run `uv run --env-file .env python -m pipeline.load`.
+1. Convert my own round files. This writes the three course files in `data/courses/` and the three round files in `data/raw/`, which is not in Git:
+
+   ```bash
+   uv run python -m pipeline.convert "/path/to/my round files"
+   ```
+
+2. Check that `data/clubs.csv` lists every club used.
+3. Load them with `uv run --env-file .env python -m pipeline.load`.
+
+Files in another layout can skip step 1: write the six CSVs by hand, with `data/sample/` as a guide. Enter a 9-hole course as 18 holes.
 
 Use an empty database, so sample rounds don't mix with real ones.
 

@@ -157,7 +157,9 @@
   const drawHandicap = rows => (svg, w) => {
     const h = 330, left = 34, right = 62, top = 56, bottom = h - 32;
     const t = rows.map(r => G.day(r.played_on)), v = rows.map(r => r.handicap_index), end = rows.length - 1;
-    const lo = Math.floor((Math.min(...v) - 1.5) / 2) * 2, hi = Math.ceil((Math.max(...v) + .5) / 2) * 2, step = hi - lo > 12 ? 4 : 2;
+    // The label under my best handicap is 46px tall, so the axis starts low enough to keep it off the dates
+    const room = (Math.max(...v) - Math.min(...v) + 2) * 46 / (bottom - top - 46);
+    const lo = Math.floor((Math.min(...v) - Math.max(1.5, room)) / 2) * 2, hi = Math.ceil((Math.max(...v) + .5) / 2) * 2, step = hi - lo > 12 ? 4 : 2;
     const x = G.scale(t[0], t[end], left + 8, w - right), y = G.scale(lo, hi, bottom, top);
     for (let k = Math.ceil(lo / step) * step; k <= hi; k += step) svg.append(G.el('line', { class: 'grid', x1: left, x2: w - right, y1: y(k), y2: y(k) }),
       G.text(left - 8, y(k) + 5, k, { class: 'soft num', 'text-anchor': 'end' }));
@@ -240,13 +242,14 @@
       G.table(fig, [['After the round on', r => G.fmt.date(r.played_on)], ['Handicap', r => G.fmt.n(r.handicap_index, 1), true]], [...hcp].reverse());
     }
 
-    const courses = [...data.courses].sort((a, b) => a.avg_to_par - b.avg_to_par), easy = courses[0];
+    const courses = [...data.courses].sort((a, b) => a.avg_to_par - b.avg_to_par), usual = courses.reduce((a, c) => c.rounds > a.rounds ? c : a);
+    const known = courses.filter(c => c.rounds >= G.ENOUGH);
     // Some tees are longer than others, so the title compares courses from the tees I play most.
-    const tees = [...new Set(courses.map(c => c.tee_name))].map(tee => courses.filter(c => c.tee_name === tee)).filter(list => list.length > 1)
+    const tees = [...new Set(known.map(c => c.tee_name))].map(tee => known.filter(c => c.tee_name === tee)).filter(list => list.length > 1)
       .sort((a, b) => b.reduce((s, c) => s + c.rounds, 0) - a.reduce((s, c) => s + c.rounds, 0))[0];
     const gap = tees && Math.round(tees.at(-1).avg_to_par - tees[0].avg_to_par);
-    const fig = G.figure(row, !tees ? `I average ${overPar(easy.avg_to_par)} at ${easy.course_name}` : gap ? `From the ${tees[0].tee_name} tees, I score best at ${tees[0].course_name}, about ${plural(gap, 'stroke')} better than at ${tees.at(-1).course_name}` : `From the ${tees[0].tee_name} tees, I score about the same everywhere`,
-      'The bar is my average strokes over par and the dot is my best round there. Shorter is better. Tees are the starting points, and some make a course longer and harder.');
+    const fig = G.figure(row, !tees ? `From the ${usual.tee_name} tees at ${usual.course_name}, which I play most, I average ${overPar(usual.avg_to_par)}` : gap ? `From the ${tees[0].tee_name} tees, I score best at ${tees[0].course_name}, about ${plural(gap, 'stroke')} better than at ${tees.at(-1).course_name}` : `From the ${tees[0].tee_name} tees, I score about the same everywhere`,
+      'The bar is my average strokes over par and the dot is my best round there. Shorter is better. Tees are the starting points, and some make a course longer and harder.' + (known.length < courses.length ? ` With fewer than ${G.ENOUGH} rounds, an average can be luck.` : ''));
     G.chart(fig, 'Average strokes over par at each course', drawCourses(courses));
     G.table(fig, [['Course', r => r.course_name], ['Tees', r => r.tee_name], ['Rounds', r => r.rounds, true], ['Average over par', r => G.fmt.signed(r.avg_to_par), true], ['Best over par', r => G.fmt.signed(r.best_to_par, 0), true]], courses);
   };

@@ -6,9 +6,11 @@
 
 | Period | Tracking level | Recorded per hole |
 |---|---|---|
-| Mar 2024 – Jan 2025 | `strokes` | Strokes |
-| Jan 2025 – Jul 2025 | `putts` | Strokes, putts |
-| Jul 2025 onward | `full` | Strokes, putts, tee shot, approach, penalties |
+| Mar 2024 – Jun 2025 | `strokes` | Strokes |
+| Jun 2025 – Mar 2026 | `putts` | Strokes, putts |
+| Apr 2026 onward | `full` | Strokes, putts, first-putt distance, tee shot, approach, penalties |
+
+Some rounds since April 2026 have only strokes and putts, so they count as `putts`.
 
 **Target roles, in order:** Data Analyst, Data Engineer, Data Scientist, ML Engineer.
 
@@ -25,7 +27,7 @@
 | Par 5s | The approach is the shot meant to reach the green, not the layup. |
 | First-putt distance | Optional, recorded from now on. |
 | Weather and conditions | Only what I record on recent rounds. No weather API and no backfill. |
-| Course data | Typed in by hand from scorecards. |
+| Course data | Taken from my round files. For the tees I played, eight of the eleven courses have an estimated slope, and Southern Links and Ginoza an estimated rating too. Those 18 rounds count towards the handicap. Replace the estimates in `data/courses/tees.csv` when the Japan Golf Association's lookup is back online. |
 | Privacy | Public repo and dashboard, with real course names and dates. Raw CSVs and credentials stay out of Git. |
 
 ## 2. Architecture
@@ -221,7 +223,7 @@ data/courses/      courses.csv, holes.csv, tees.csv
 data/clubs.csv     every club, longest to shortest
 data/sample/       made-up rounds for tests and demos
 db/schema.sql      the Postgres schema
-pipeline/          load, extract, reconcile, handicap, export
+pipeline/          convert, load, extract, reconcile, handicap, export
 ml/                green_hit, hole_score, simulate
 mlruns/            MLflow history (not in Git)
 dbt/               staging, marts, dashboard, tests
@@ -244,12 +246,12 @@ Real CSVs come later, so phases 1–5 are built and tested on clearly labelled m
 | 3. Automation (built) | Airflow DAG, CI, weekly refresh | The full pipeline runs from one trigger |
 | 4. Statistics and ML (built) | Handicap, two models, simulator, MLflow | Each is compared with its baseline |
 | 5. Dashboard (built, not published yet) | Google Sheets export, Tableau pages | The dashboard works on sample data |
-| 6. Real data | Load my CSVs, fix mismatches, retrain, write findings | The published dashboard answers the main question |
+| 6. Real data (rounds loaded) | Load my CSVs, fix mismatches, retrain, write findings | The published dashboard answers the main question |
 
 ## 11. What I need to provide
 
-- [ ] Three round CSVs in `data/raw/`
-- [ ] Course data in `data/courses/`, using the templates from phase 1
+- [x] Three round CSVs in `data/raw/`
+- [x] Course data in `data/courses/`
 - [ ] Free accounts: GitHub, Supabase, Google Cloud, Tableau Public
 - [ ] Credentials, entered by me into `.env` and GitHub Secrets
 
